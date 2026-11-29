@@ -220,3 +220,13 @@ timeout_s    = 120
 [glossary_ratchet]
 enabled  = true
 baseline = ".ratchets/glossary.json"
+
+# [personal_data_ratchet] -- scripts/personal_data_ratchet.py fails when a tracked file's
+# count of personal data (local user paths, email addresses, the owner's handle as a value,
+# and the names in this machine's private term list) rises above
+# .ratchets/personal-data.json. This repo is public, so all rules are on. The term list is
+# never committed: a machine without one reports the term rules `unknown`, which fails the
+# run as NOT CONFIRMED (exit 3). Mechanism: project-scaffolding docs/personal-data-ratchet.md.
+[personal_data_ratchet]
+enabled  = true
+baseline = ".ratchets/personal-data.json"

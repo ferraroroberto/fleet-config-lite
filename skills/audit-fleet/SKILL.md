@@ -1,6 +1,6 @@
 ---
 name: audit-fleet
-description: Run the gated /codebase-audit across every sibling repo next to this one, sequentially and capped per run, printing one plan and one summary table. E.g. "/audit-fleet", "/audit-fleet 1", "/audit-fleet E:\work", "audit all my repos".
+description: Run the gated /codebase-audit across every sibling repo next to this one, sequentially and capped per run, printing one plan and one summary table. E.g. "/audit-fleet", "/audit-fleet 1", "/audit-fleet C:\path\to\repos", "audit all my repos".
 ---
 
 # audit-fleet (lite, sequential)

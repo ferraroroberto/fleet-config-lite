@@ -30,12 +30,12 @@ class OwnerRepoParsingTests(unittest.TestCase):
             return gl.resolve_repo_context()
 
     def test_https_github(self):
-        self.assertEqual(self._resolve("https://github.com/ferraroroberto/fleet-config-lite.git"),
-                         ("github", "ferraroroberto", "fleet-config-lite", "ferraroroberto/fleet-config-lite"))
+        self.assertEqual(self._resolve("https://github.com/example-owner/fleet-config-lite.git"),
+                         ("github", "example-owner", "fleet-config-lite", "example-owner/fleet-config-lite"))
 
     def test_ssh_github(self):
-        self.assertEqual(self._resolve("git@github.com:ferraroroberto/fleet-config-lite.git"),
-                         ("github", "ferraroroberto", "fleet-config-lite", "ferraroroberto/fleet-config-lite"))
+        self.assertEqual(self._resolve("git@github.com:example-owner/fleet-config-lite.git"),
+                         ("github", "example-owner", "fleet-config-lite", "example-owner/fleet-config-lite"))
 
     def test_https_gitlab_subgroup(self):
         self.assertEqual(self._resolve("https://gitlab.example.com/group/subgroup/project.git"),

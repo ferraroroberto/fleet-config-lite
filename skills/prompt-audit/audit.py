@@ -23,7 +23,7 @@ Subcommands (line output uses the `KEY=value|...` protocol):
   sources                           SOURCE=<id>|url=...|baseline=<sha>|marker=...
   diff-source --id I --file F [--final-url U]
                                     VERDICT=unchanged|changed|new-guide|not-checked|...
-  plan [--repo R]... [--rescan-all] REPOS=, PLAN=, SECTION=, HIT=, HITS=, DEFERRED= lines
+  plan [--repo R]... [--rescan-all] REPOS=, UNMEASURED_RULE=, PLAN=, SECTION=, HIT=, HITS=, DEFERRED= lines
   digest --run JSON                 digest markdown on stdout, DIGEST=status=... on stderr
   ledger-write --run JSON [--date D] [--dry-run]
   comment --body-file F [--dry-run]
@@ -51,7 +51,16 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "_lib"))
-from audit_lint import NEUTRAL, clean, lint_entry, parse_rules, sections
+from audit_lint import (
+    NEUTRAL,
+    clean,
+    lint_entry,
+    mcp_vocabulary,
+    parse_rules,
+    sections,
+    unmeasurable_rules,
+)
+from audit_refs import GLOBAL_FILE, kind_of, read_bytes, references
 from git_run import run_git  # noqa: E402
 from issue_host import (  # noqa: E402
     cli_for,
@@ -82,7 +91,6 @@ TITLE = "prompt-audit ledger"
 LEDGER_LABEL = "audit-meta"
 BLOCK_MARKER = "<!-- prompt-audit-ledger -->"
 STAMP_PREFIX = "prompt-audit-digest"
-GLOBAL_FILE = "global-instructions.md"  # neutral counterpart of fleet-config's global file
 MASTER_REPO = "project-scaffolding"
 LEDGER_CAP = 600
 COMMENT_CHAR_CAP = 60000
@@ -209,6 +217,7 @@ class Entry:
     kind: str
     audience: str = NEUTRAL
     data: Optional[bytes] = None
+    repo_dir: Optional[Path] = None  # set by inventory(); references resolve against it
 
     @property
     def sha(self) -> str:
@@ -217,19 +226,6 @@ class Entry:
     @property
     def text(self) -> str:
         return self.data.decode("utf-8", errors="replace") if self.data is not None else ""
-
-
-def kind_of(relpath: str) -> Optional[str]:
-    name = relpath.rsplit("/", 1)[-1]
-    if name == "SKILL.md":
-        return "skill"
-    if "/.claude/rules/" in f"/{relpath}" and name.endswith(".md"):
-        return "rules"
-    if name.endswith("CLAUDE.md") or name in (GLOBAL_FILE, "copilot-instructions.md"):
-        return "claude-md"
-    if name == "AGENTS.md":
-        return "agents-md"
-    return None
 
 
 def audience_of(entry: Entry, repo_dir: Path, audiences: Dict[str, dict]) -> str:
@@ -249,18 +245,12 @@ def audience_of(entry: Entry, repo_dir: Path, audiences: Dict[str, dict]) -> str
     return NEUTRAL
 
 
-def _read(path: Path) -> Optional[bytes]:
-    try:
-        return path.read_bytes()
-    except OSError:
-        return None
-
-
 def inventory(repos: Dict[str, Path], audiences: Dict[str, dict], home_name: str) -> List[Entry]:
     """The scan surface in audit order, one entry per path.
 
     (1) the home repo's global instructions file, (2) the scaffolding master, (3) every
-    repo's always-on files, (4) the home repo's `skills/` and each repo's project skills.
+    repo's always-on files, (4) the home repo's `skills/` and each repo's project skills,
+    (5) the `skill-ref` docs those `SKILL.md` files reference.
     """
     wanted: List[Tuple[str, Path]] = []
     home = repos.get(home_name)
@@ -278,17 +268,22 @@ def inventory(repos: Dict[str, Path], audiences: Dict[str, dict], home_name: str
             wanted += [(name, p) for p in sorted((d / tier).glob("*/SKILL.md"))]
 
     seen, out = set(), []
-    for name, path in wanted:
-        if not path.is_file():
-            continue
-        rel = path.relative_to(repos[name]).as_posix()
-        key, kind = f"{name}/{rel}", kind_of(rel)
+
+    def add(name: str, path: Path, kind: Optional[str]) -> None:
+        key = f"{name}/{path.relative_to(repos[name]).as_posix()}"
         if key in seen or kind is None:
-            continue
+            return
         seen.add(key)
-        entry = Entry(key=key, path=path, repo=name, kind=kind, data=_read(path))
+        entry = Entry(key=key, path=path, repo=name, kind=kind, data=read_bytes(path), repo_dir=repos[name])
         entry.audience = audience_of(entry, repos[name], audiences)
         out.append(entry)
+
+    for name, path in wanted:
+        if path.is_file():
+            add(name, path, kind_of(path.relative_to(repos[name]).as_posix()))
+    for skill in [e for e in out if e.kind == "skill"]:
+        for _, ref in references(skill.path, skill.text, repos[skill.repo]):
+            add(skill.repo, ref, "skill-ref")
     return out
 
 
@@ -492,6 +487,10 @@ def render_digest(run: dict, rules: Dict[str, dict], master_text: str = "") -> T
     plan, skip, judged, findings = parts["plan"], parts["skip"], parts["judged"], parts["findings"]
     out.append(f"**Scan:** {len(plan)} files - scanned {len(judged)}, skipped {len(skip)} (unchanged), "
                f"unmeasured {len(parts['unmeasured'])}, rule verdicts not established {len(parts['unmeasured_rules'])}")
+    blind = unmeasurable_rules(rules)
+    if blind:
+        out.append("**Rules this tool cannot measure (unmeasured, not compliant):** "
+                   + "; ".join(f"{r} {why}" for r, why in blind.items()))
     deferred = [_kv(l) for l in run.get("deferred", []) if l.startswith("DEFERRED=")]
     if deferred:
         out.append(f"**Deferred by the {MAX_REPOS_PER_RUN}-repo cap:** "
@@ -626,7 +625,7 @@ def upsert_ledger(host: str, repo: str, number: Optional[int], body: str, dry_ru
 
 def _master_text(repos: Dict[str, Path]) -> str:
     master = repos.get(MASTER_REPO)
-    return ((_read(master / "CLAUDE.md") if master else None) or b"").decode("utf-8", "replace")
+    return ((read_bytes(master / "CLAUDE.md") if master else None) or b"").decode("utf-8", "replace")
 
 
 def cmd_host(repo_path: Path) -> int:
@@ -651,7 +650,7 @@ def cmd_diff_source(cfg: dict, sid: str, file: str, final_url: Optional[str]) ->
         log.error("unknown source id %r - not in %s", sid, SOURCES_TOML.name)
         return 2
     p = Path(file)
-    v = diff_source(src, _read(p) if p.is_file() else None, final_url)
+    v = diff_source(src, read_bytes(p) if p.is_file() else None, final_url)
     emit(f"VERDICT={v['verdict']}|id={sid}|sha={v['sha']}|marker={clean(v['marker'])}|reason={clean(v['reason'])}")
     return 0
 
@@ -677,6 +676,9 @@ def cmd_plan(home: Path, cfg: dict, requested: Optional[List[str]], rescan_all: 
         return 2
     emit(f"REPOS={','.join(chosen) or 'none'}|cap={MAX_REPOS_PER_RUN}")
     rules = parse_rules(RULES_MD.read_text(encoding="utf-8"))
+    for rule_id, why in unmeasurable_rules(rules).items():
+        emit(f"UNMEASURED_RULE={rule_id}|reason={why}")
+    vocab = mcp_vocabulary(e.text for e in entries if e.kind == "skill")
     counts = {"scan": 0, "skip": 0, "unmeasured": 0}
     for e in (e for e in entries if e.repo in chosen):
         action, reason = plan[e.key]
@@ -686,7 +688,7 @@ def cmd_plan(home: Path, cfg: dict, requested: Optional[List[str]], rescan_all: 
             continue
         for s in sections(e.text, e.audience, audiences):
             emit(f"SECTION={e.key}#L{s['start']}-L{s['end']}|audience={s['audience']}|heading={clean(s['heading'])}")
-        res = lint_entry(e, rules, audiences)
+        res = lint_entry(e, rules, audiences, vocab)
         for h in res.hits:
             emit(f"HIT={e.key}:{h.line}|rule={h.rule}|cap={h.cap}|count={h.count}|text={h.text}")
         hits = ",".join(f"{k}:{v}" for k, v in res.counts().items()) or "none"

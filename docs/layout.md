@@ -21,7 +21,7 @@ docs/slides-adoption.md          moving a computer's existing decks onto the sli
 - `skills/_lib/` — `runtime_files.py`, the flat import name for the ported `fleet_core/runtime_files.py` guarded writer that the learning-log and slides scripts share (a re-export, so the guarded-folder set is defined once), `git_run.py`, the one place `git` is spawned, `no_window.py`, and `issue_host.py`, the remote-URL parser, managed-issue marker and gh/glab issue argv the codebase-audit, prompt-audit and learning-log scripts share.
 - `skills/codebase-audit/` — `SKILL.md` and `audit_gate.py`; `audit-fleet` and `cleanup-fleet` are `SKILL.md` only.
 - `skills/learning-log/` — `SKILL.md` and `gather.py`.
-- `skills/prompt-audit/` — `SKILL.md`, `audit.py` (the entry point), `audit_lint.py` (its pure text and lint layer), `rules.md` and `sources.toml`.
+- `skills/prompt-audit/` — `SKILL.md`, `audit.py` (the entry point), `audit_lint.py` (its text and lint layer), `audit_refs.py` (file kinds, code fences, referenced docs and bundled-script imports), `rules.md` and `sources.toml`.
 - `skills/slides/` — `SKILL.md`, `assets/` and `scripts/`; `skills/slides/assets/catalog.json` is generated from `skills/slides/assets/components.md` by `skills/slides/scripts/build_catalog.py` and never hand-edited.
 - `scripts/` — every ratchet and ratchet helper in `.fleet.toml`'s `[vendored]` table (vendored byte-for-byte, never edited here), and `static_ratchet_gate.py`, the gate wrapper around `static_ratchet.py`.
 

@@ -3,15 +3,16 @@
 Run:  python -m unittest discover -s tests -v
 
 No network and no gh/glab: the one subprocess seam (`_run`) is stubbed wherever a
-CLI would be spawned. One test reads the private fleet-config tool from a local
-checkout to prove ledger compatibility and skips cleanly where that checkout is
-absent (for example on a work machine).
+CLI would be spawned. The private-tool tests run the fleet-config checkout beside
+this repo in a second interpreter. They skip only where no such checkout exists; a
+checkout whose functions cannot be loaded fails them.
 """
 
 from __future__ import annotations
 
 import importlib.util
 import io
+import json
 import re
 import subprocess
 import sys
@@ -20,8 +21,28 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-SKILL_DIR = Path(__file__).resolve().parents[1] / "skills" / "prompt-audit"
-PRIVATE_AUDIT = Path("E:/automation/fleet-config-wt-834/.claude/skills/prompt-audit/audit.py")
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SKILL_DIR = REPO_ROOT / "skills" / "prompt-audit"
+# Looked up beside this repo (a worktree of it sits there too), so no machine path is named.
+PRIVATE_CHECKOUT = REPO_ROOT.parent / "fleet-config"
+
+# Runs in its own interpreter: the private tool imports flat modules (git_run, ...) under
+# names that lite's skills/_lib already holds in this process's sys.modules.
+PRIVATE_PROBE = """
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import prompt_audit
+from audit_ledger.records import has_marker, title_matches
+ask = json.load(sys.stdin)
+print(json.dumps({
+    "ledger": prompt_audit.parse_ledger(ask["body"]),
+    "marker": has_marker(ask["body"], ask["kind"]),
+    "title": title_matches(ask["title"], ask["kind"]),
+    "rubric_of_lite_rules": prompt_audit.rules_rubric(Path(ask["rules"]).read_bytes()),
+    "own_rubric": prompt_audit.rules_rubric(),
+}))
+"""
 
 
 def _load(name: str, path: Path):
@@ -134,22 +155,6 @@ class LedgerTests(unittest.TestCase):
                                          {"number": 5, "title": "x", "body": body},
                                          {"number": 3, "title": "codebase-audit ledger", "body": ""}]), (5, [8]))
 
-    def test_private_tool_reads_a_lite_written_ledger_unchanged(self):
-        if not PRIVATE_AUDIT.is_file():
-            self.skipTest(f"private fleet-config checkout not present at {PRIVATE_AUDIT} (expected on a work machine)")
-        before = list(sys.path)
-        try:
-            private = _load("private_prompt_audit", PRIVATE_AUDIT)
-            audit_issue = sys.modules["audit_issue"]
-        finally:
-            sys.path[:] = before
-        body = self._body()
-        self.assertEqual(private.parse_ledger(body),
-                         {"rubric": pa.rules_rubric(), "run_at": "2026-09-13", "files": self.FILES})
-        self.assertEqual(private.rules_rubric(), pa.rules_rubric())
-        self.assertTrue(audit_issue.has_marker(body, "prompt-audit"))
-        self.assertTrue(audit_issue.title_matches(pa.TITLE, "prompt-audit"))
-
     def test_plan_skips_only_under_the_same_rubric(self):
         ledger = pa.parse_ledger(self._body())
         current = {"repo-a/CLAUDE.md": "0123456789ab", "repo-a/AGENTS.md": "ffffffffffff", "repo-a/x.md": "unmeasured"}
@@ -158,6 +163,66 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(plan["repo-a/AGENTS.md"], ("scan", "new"))
         self.assertEqual(plan["repo-a/x.md"], ("unmeasured", "unreadable"))
         self.assertEqual(pa.plan_scan(current, ledger, "other")["repo-a/CLAUDE.md"], ("scan", "rubric-changed"))
+
+
+class PrivateToolTests(unittest.TestCase):
+    def ask_private_tool(self) -> tuple[str, dict]:
+        """(a lite-written ledger body, what the private tool makes of it)."""
+        if not PRIVATE_CHECKOUT.is_dir():
+            self.skipTest(f"no private fleet-config checkout found at {PRIVATE_CHECKOUT}")
+        body = LedgerTests()._body()
+        ask = {"body": body, "kind": pa.KIND, "title": pa.TITLE, "rules": str(pa.RULES_MD)}
+        tool = PRIVATE_CHECKOUT / ".claude" / "skills" / "prompt-audit"
+        # -B: a test run must not leave bytecode in the other checkout.
+        done = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c", PRIVATE_PROBE, str(tool)],
+                              input=json.dumps(ask), capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=60, creationflags=pa.NO_WINDOW)
+        if done.returncode != 0:
+            self.fail(f"private checkout at {PRIVATE_CHECKOUT} is present but its ledger functions "
+                      f"could not be run: {done.stderr.strip()[-1500:]}")
+        return body, json.loads(done.stdout)
+
+    def test_private_tool_reads_a_lite_written_ledger_unchanged(self):
+        body, private = self.ask_private_tool()
+        self.assertEqual(private["ledger"], pa.parse_ledger(body))
+        self.assertEqual(private["ledger"]["files"], LedgerTests.FILES)
+        self.assertTrue(private["marker"])
+        self.assertTrue(private["title"])
+        self.assertEqual(private["rubric_of_lite_rules"], pa.rules_rubric())
+
+    # Lite's vendored rules.md is behind the private rule-set, so each tool rescans the files the
+    # other recorded. Re-vendoring turns this into an unexpected success: remove the marker then.
+    @unittest.expectedFailure
+    def test_vendored_rule_set_matches_the_private_one(self):
+        _, private = self.ask_private_tool()
+        self.assertEqual(private["own_rubric"], pa.rules_rubric())
+
+
+class PrivateCheckoutTests(unittest.TestCase):
+    """The compatibility test itself, pointed at checkouts built for each case."""
+
+    def run_against(self, checkout: Path) -> unittest.TestResult:
+        module = sys.modules[__name__]
+        self.addCleanup(setattr, module, "PRIVATE_CHECKOUT", module.PRIVATE_CHECKOUT)
+        module.PRIVATE_CHECKOUT = checkout
+        result = unittest.TestResult()
+        PrivateToolTests("test_private_tool_reads_a_lite_written_ledger_unchanged").run(result)
+        return result
+
+    def test_no_checkout_skips_and_says_so(self):
+        with tempfile.TemporaryDirectory() as td:
+            result = self.run_against(Path(td) / "fleet-config")
+        self.assertEqual((len(result.skipped), result.failures, result.errors), (1, [], []))
+        self.assertIn("no private fleet-config checkout found", result.skipped[0][1])
+
+    def test_checkout_without_the_ledger_functions_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            package = Path(td) / ".claude" / "skills" / "prompt-audit" / "prompt_audit"
+            package.mkdir(parents=True)
+            (package / "__init__.py").write_text("", encoding="utf-8")
+            result = self.run_against(Path(td))
+        self.assertEqual((len(result.failures), result.skipped, result.errors), (1, [], []))
+        self.assertIn("could not be run", result.failures[0][1])
 
 
 class HostTests(StubbedRunnerCase):

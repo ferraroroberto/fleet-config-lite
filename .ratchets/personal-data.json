@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "entries": [
+    {"key": "README.md", "counts": {"term-app": 1}},
+    {"key": "skills/audit-fleet/SKILL.md", "counts": {"user-path": 1}},
+    {"key": "tests/test_learning_log_gather.py", "counts": {"handle-default": 2}}
+  ]
+}

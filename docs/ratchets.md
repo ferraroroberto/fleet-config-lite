@@ -1,8 +1,8 @@
 # Ratchets
 
-Per-ratchet specifics for the twelve vendored baseline-and-ratchet quality gates
+Per-ratchet specifics for the fourteen vendored baseline-and-ratchet quality gates
 listed in the root [README.md](../README.md)'s "The ratchets" table. The
-mechanics shared by all twelve — vendoring, the never-shrinks-except-by-review
+mechanics shared by all fourteen — vendoring, the never-shrinks-except-by-review
 baseline, exit 3 always failing as NOT CONFIRMED — are stated once there; this
 page only carries what differs per ratchet.
 
@@ -113,3 +113,7 @@ Vendored with its sibling `scripts/ratchet_baseline.py`, which keeps the baselin
 ## clean tree
 
 Vendored with the same `scripts/ratchet_baseline.py`; the baseline is `.ratchets/clean-tree.json`. This repo serves nothing, so the smoke is a command: Windows PowerShell runs `install.ps1 -SkipVenv -SkipChecklist` once, with `COPILOT_HOME` exported as the run's scratch folder and `USERPROFILE` set to the same folder inside the command. The profile is moved as well because the installer reads `~/.agents/skills` to detect a shared machine, and on a machine that also runs the full fleet that check would skip every write and leave the smoke empty. With both moved, the instructions copy and the skill junctions land in the scratch folder, so the real Copilot home is never touched, and the ratchet removes the scratch folder afterwards. The baseline is empty: the installer writes nothing under the checkout. A smoke that cannot start, times out or exits non-zero is exit 3, NOT CONFIRMED. The stage needs Windows PowerShell on the machine that runs the tests, like the installer itself.
+
+## personal data
+
+Vendored with the same `scripts/ratchet_baseline.py`; the baseline is `.ratchets/personal-data.json`, which holds paths and counts only. This repo is public, so every rule is on and nothing is excluded; the tests fail if `[personal_data_ratchet]` gains a `rules` or `exclude` key. The term rules read the machine-local list described in the README's Tests section, so a machine without one is exit 3, NOT CONFIRMED. A finding prints as file, line and rule, never the matched text. Replace a new hit with a placeholder; one that must stay carries `<rule>-exempt: <reason>`, printed on every run.

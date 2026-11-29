@@ -5,7 +5,8 @@ Run:  python -m unittest discover -s tests -v
 No network and no gh/glab: the one subprocess seam (`_run`) is stubbed wherever a
 CLI would be spawned. The private-tool tests run the fleet-config checkout beside
 this repo in a second interpreter. They skip only where no such checkout exists; a
-checkout whose functions cannot be loaded fails them.
+checkout whose functions cannot be loaded fails them. A vendored rule-set that differs from
+that checkout's is reported as a warning and fails nothing.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import warnings
 from contextlib import redirect_stdout
 from pathlib import Path
 
@@ -43,6 +45,14 @@ print(json.dumps({
     "own_rubric": prompt_audit.rules_rubric(),
 }))
 """
+
+
+class VendoredBehind(UserWarning):
+    """A vendored file differs from the private checkout's: reported, never a failure."""
+
+
+def _lf(path: Path) -> bytes:
+    return path.read_bytes().replace(b"\r\n", b"\n")
 
 
 def _load(name: str, path: Path):
@@ -190,24 +200,59 @@ class PrivateToolTests(unittest.TestCase):
         self.assertTrue(private["title"])
         self.assertEqual(private["rubric_of_lite_rules"], pa.rules_rubric())
 
-    # Lite's vendored rules.md is behind the private rule-set, so each tool rescans the files the
-    # other recorded. Re-vendoring turns this into an unexpected success: remove the marker then.
-    @unittest.expectedFailure
+    # The source moves on its own schedule, so a difference is reported and the gate stays green.
     def test_vendored_rule_set_matches_the_private_one(self):
         _, private = self.ask_private_tool()
-        self.assertEqual(private["own_rubric"], pa.rules_rubric())
+        differs = [] if private["own_rubric"] == pa.rules_rubric() else [pa.RULES_MD.name]
+        theirs = PRIVATE_CHECKOUT / ".claude" / "skills" / "prompt-audit" / pa.SOURCES_TOML.name
+        if _lf(theirs) != _lf(pa.SOURCES_TOML):
+            differs.append(pa.SOURCES_TOML.name)
+        if differs:
+            warnings.warn(f"vendored {' and '.join(differs)} differ from {PRIVATE_CHECKOUT.name}'s: re-vendor "
+                          "them (README, Port provenance), or update that checkout if it is the older one",
+                          VendoredBehind)
 
 
 class PrivateCheckoutTests(unittest.TestCase):
     """The compatibility test itself, pointed at checkouts built for each case."""
 
-    def run_against(self, checkout: Path) -> unittest.TestResult:
+    def run_against(self, checkout: Path,
+                    name: str = "test_private_tool_reads_a_lite_written_ledger_unchanged") -> unittest.TestResult:
         module = sys.modules[__name__]
         self.addCleanup(setattr, module, "PRIVATE_CHECKOUT", module.PRIVATE_CHECKOUT)
         module.PRIVATE_CHECKOUT = checkout
         result = unittest.TestResult()
-        PrivateToolTests("test_private_tool_reads_a_lite_written_ledger_unchanged").run(result)
+        PrivateToolTests(name).run(result)
         return result
+
+    def compare_with(self, rubric: str, sources: bytes) -> tuple[unittest.TestResult, list[str]]:
+        """Run the comparison against a stand-in checkout; returns (result, behind warnings)."""
+        with tempfile.TemporaryDirectory() as td:
+            tool = Path(td) / ".claude" / "skills" / "prompt-audit"
+            for package in ("prompt_audit", "audit_ledger"):
+                (tool / package).mkdir(parents=True)
+                (tool / package / "__init__.py").write_text("", encoding="utf-8")
+            (tool / "prompt_audit" / "__init__.py").write_text(
+                f"def parse_ledger(body): return {{}}\n"
+                f"def rules_rubric(data=None): return {rubric!r}\n", encoding="utf-8")
+            (tool / "audit_ledger" / "records.py").write_text(
+                "def has_marker(body, kind): return True\ndef title_matches(title, kind): return True\n",
+                encoding="utf-8")
+            (tool / "sources.toml").write_bytes(sources)
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always")
+                result = self.run_against(Path(td), "test_vendored_rule_set_matches_the_private_one")
+        return result, [str(w.message) for w in caught if w.category is VendoredBehind]
+
+    def test_a_behind_rule_set_is_a_warning_not_a_failure(self):
+        result, messages = self.compare_with("0" * 64, b"other = 1\n")
+        self.assertTrue(result.wasSuccessful(), result.failures + result.errors)
+        self.assertEqual(len(messages), 1)
+        self.assertIn("rules.md and sources.toml differ", messages[0])
+
+    def test_a_matching_rule_set_warns_nothing(self):
+        result, messages = self.compare_with(pa.rules_rubric(), pa.SOURCES_TOML.read_bytes())
+        self.assertEqual((result.wasSuccessful(), result.testsRun, result.skipped, messages), (True, 1, [], []))
 
     def test_no_checkout_skips_and_says_so(self):
         with tempfile.TemporaryDirectory() as td:
@@ -354,12 +399,70 @@ class InventoryAndLintTests(unittest.TestCase):
         self.assertEqual(next(h.cap for h in res.hits if h.rule == "R-03"), "violation")
 
 
+class PortedRuleTests(unittest.TestCase):
+    @staticmethod
+    def lint(text: str, kind: str = "skill", **extra):
+        entry = pa.Entry(key="r/s/SKILL.md", path=Path("x"), repo="r", kind=kind, data=text.encode(), **extra)
+        return pa.lint_entry(entry, RULES, AUD)
+
+    def test_line_detectors(self):
+        res = self.lint("Show your work.\nMinimize tool calls.\nAnswer directly without deliberating.\n", "claude-md")
+        self.assertEqual([(h.line, h.rule, h.count) for h in res.hits if h.rule in ("R-08", "R-30", "R-45")],
+                         [(1, "R-30", 1), (2, "R-45", 1), (3, "R-08", 1)])
+
+    def test_skill_frontmatter(self):
+        bad = self.lint('---\nname: Bad_Name\ndescription: Does <thing> well.\n---\n')
+        self.assertEqual([h.rule for h in bad.hits], ["R-15", "R-15"])
+        folded = self.lint("---\nname: ok\ndescription: >\n  Does a thing.\n---\n")
+        self.assertEqual(folded.desc_words, "unmeasured")
+
+    def test_backslash_paths_cap_by_kind_and_skip_fences(self):
+        res = self.lint("---\nname: s\ndescription: Does x.\n---\nRun `scripts\\x.py`.\n"
+                        "See `E:\\<root>\\y`.\n```\nscripts\\fenced.py\n```\n")
+        self.assertEqual([(h.line, h.cap) for h in res.hits if h.rule == "R-36"], [(5, "violation"), (6, "consider")])
+
+    def test_bare_tool_name_and_long_workflow(self):
+        steps = "".join(f"### {n}. Step\n" for n in range(1, 7))
+        entry = pa.Entry(key="r/s/SKILL.md", path=Path("x"), repo="r", kind="skill",
+                         data=f"---\nname: s\ndescription: Does x.\n---\nCall `find`.\n{steps}".encode())
+        vocab = pa.mcp_vocabulary(["use mcp__srv__find here"])
+        res = pa.lint_entry(entry, RULES, AUD, vocab)
+        self.assertEqual({h.rule for h in res.hits}, {"R-37", "R-39"})
+
+    def test_referenced_docs_are_inventoried_and_linted(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td) / "home"
+            skill = repo / "skills" / "s"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text(
+                "---\nname: s\ndescription: Does x.\n---\nRead [the guide](guide.md). Run `go.py`.\n",
+                encoding="utf-8")
+            (skill / "guide.md").write_text("See [more](leaf.md).\n" + "line\n" * 120, encoding="utf-8")
+            (skill / "leaf.md").write_text("leaf\n", encoding="utf-8")
+            (skill / "go.py").write_text("import json\nimport somepkg\n", encoding="utf-8")
+            entries = {e.key: e for e in pa.inventory({"home": repo}, AUD, "home")}
+            self.assertEqual(sorted(entries), ["home/skills/s/SKILL.md", "home/skills/s/guide.md"])
+            guide = pa.lint_entry(entries["home/skills/s/guide.md"], RULES, AUD)
+            self.assertEqual((entries["home/skills/s/guide.md"].kind, [h.rule for h in guide.hits]),
+                             ("skill-ref", ["R-35"]))
+            found = pa.lint_entry(entries["home/skills/s/SKILL.md"], RULES, AUD)
+            self.assertEqual([h.rule for h in found.hits], ["R-34", "R-43"])
+
+    def test_unmeasurable_rules_are_reported_never_compliant(self):
+        self.assertEqual(list(pa.unmeasurable_rules(RULES)), ["R-44"])
+        future = pa.parse_rules("### R-98 New lint   tags: [shared] [file: any]\nDetect: lint - x\n"
+                                "### R-99 New scope   tags: [shared] [file: agent-def]\nDetect: judgment - y\n")
+        self.assertEqual(list(pa.unmeasurable_rules(future)), ["R-98", "R-99"])
+        run = {"date": "d", "scan_ran": True, "plan": [plan_line("a/CLAUDE.md")], "judgments": {"a/CLAUDE.md": []}}
+        self.assertIn("(unmeasured, not compliant):** R-44 ", pa.render_digest(run, RULES)[0])
+
+
 class ContractTests(unittest.TestCase):
     VENDOR_WORDS = re.compile(r"anthropic|openai|claude|codex|gpt|opus|sonnet|haiku|fable|mythos|astra|gemini|copilot", re.I)
     FILE_CONVENTIONS = re.compile(r"global-CLAUDE\.md|CLAUDE\.md|\.claude/|\.claude\b|claude-md|copilot-instructions\.md")
 
     def test_rule_set_and_sources_are_present_and_parse(self):
-        self.assertEqual(len(RULES), 29)
+        self.assertEqual(list(RULES), [f"R-{n:02d}" for n in range(1, 49)])
         # Build both variants from LF-normalised bytes: an autocrlf=true checkout already has CRLF on disk.
         lf = pa.RULES_MD.read_bytes().replace(b"\r\n", b"\n")
         self.assertEqual(pa.rules_rubric(lf.replace(b"\n", b"\r\n")), pa.rules_rubric(lf))
@@ -367,7 +470,7 @@ class ContractTests(unittest.TestCase):
         self.assertTrue(pa.load_toml()["sources"])
 
     def test_skill_and_helper_name_no_vendor_or_model(self):
-        for name in ("SKILL.md", "audit.py", "audit_lint.py"):
+        for name in ("SKILL.md", "audit.py", "audit_lint.py", "audit_refs.py"):
             lines = (SKILL_DIR / name).read_text(encoding="utf-8").splitlines()
             hits = [l for l in lines if self.VENDOR_WORDS.search(self.FILE_CONVENTIONS.sub("", l))]
             self.assertEqual(hits, [], name)

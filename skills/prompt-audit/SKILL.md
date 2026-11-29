@@ -20,6 +20,7 @@ Files in this directory:
 
 - `rules.md` — the rule-set (`R-NN` blocks: tags, detect, why, fix shape, source). Its normalised sha256 is the ledger's `rubric-sha`.
 - `sources.toml` — one block per vendor page with its baseline sha and marker, plus the audience vocabulary that decides which rules are primary for a file.
+- `audit_lint.py` and `audit_refs.py` — the lint `plan` runs, and the file reads behind it (code fences, referenced docs, bundled-script imports).
 - `audit.py` — every exact step: `host`, `sources`, `diff-source`, `plan`, `digest`, `ledger-write`, `comment`. Stdlib only, Python 3.11+, `gh` or `glab` picked from the home repo's `origin`; it imports the sibling `skills/_lib/` (`issue_host.py`) for remote-URL parsing, the managed-issue marker and the gh/glab issue commands, plus `git_run.py` and `no_window.py` for the `git` spawn (which sets `GIT_OPTIONAL_LOCKS=0`) and the hidden console window.
 
 `<py>` below is the Python 3.11+ interpreter; `<audit>` is `<base-dir>/audit.py`, where `<base-dir>` is this skill's directory as shown when the skill loads.
@@ -75,13 +76,13 @@ Keep every `VERDICT=unchanged|changed|new-guide|not-checked|…` line.
 <py> <audit> plan [--repo <name>]... [--rescan-all]
 ```
 
-Keep every line. `REPOS=` names the (at most two) repos; `PLAN=<path>|action=scan|skip|unmeasured|…|sha=…|audience=…|kind=…` per file; for each planned scan, `SECTION=` lines for vendor-scoped sections, `HIT=<path>:<line>|rule=…|cap=violation|consider|…|text=…` lint candidates and one `HITS=` summary; `DEFERRED=<repo>|scan=N` for repos left to later runs; a closing `LEDGER=` line. `LEDGER=unreadable` means the ledger could not be read (every file plans as a scan — the safe direction); report it.
+Keep every line. `REPOS=` names the (at most two) repos; `UNMEASURED_RULE=<id>|reason=…` names each rule this tool cannot measure; `PLAN=<path>|action=scan|skip|unmeasured|…|sha=…|audience=…|kind=…` per file; for each planned scan, `SECTION=` lines for vendor-scoped sections, `HIT=<path>:<line>|rule=…|cap=violation|consider|…|text=…` lint candidates and one `HITS=` summary; `DEFERRED=<repo>|scan=N` for repos left to later runs (the docs a `SKILL.md` references are planned too, as `kind=skill-ref`); a closing `LEDGER=` line. `LEDGER=unreadable` means the ledger could not be read (every file plans as a scan — the safe direction); report it.
 
 Nothing with `action=scan` → skip step 4; the digest still posts and lists the skipped files.
 
 ### 4. Judgment pass (serial, this session)
 
-Read `rules.md` once, in full. Then, one planned-scan file at a time, read the file in full and assess every rule whose `file:` scope covers the file's `kind` and whose tag applies to its `audience` (a single-vendor rule does not apply inside a section scoped to the other vendor; a `[conflict]` rule applies only to neutral readers). Every `HIT=` candidate gets a verdict: `violation` or `consider` (never stronger than its `cap`) when the rule's `Why:` genuinely applies, otherwise it is a false positive and is left out. Judgment-only rules get `violation` or `consider` from the reading; a rule that could not be established is `unmeasured`, never compliant. `text` is the offending line copied verbatim.
+Read `rules.md` once, in full. Then, one planned-scan file at a time, read the file in full and assess every rule whose `file:` scope covers the file's `kind` and whose tag applies to its `audience` (a single-vendor rule does not apply inside a section scoped to the other vendor; a `[conflict]` rule applies only to neutral readers). A `kind=skill-ref` file answers only to rules whose scope is `file: skill-ref`. A rule named by an `UNMEASURED_RULE=` line gets no verdict: the digest lists it as unmeasured. Where `rules.md` names a subcommand `audit.py` lacks, `plan` is the lint run here. Every `HIT=` candidate gets a verdict: `violation` or `consider` (never stronger than its `cap`) when the rule's `Why:` genuinely applies, otherwise it is a false positive and is left out. Judgment-only rules get `violation` or `consider` from the reading; a rule that could not be established is `unmeasured`, never compliant. `text` is the offending line copied verbatim.
 
 Record for each file a list of findings shaped `{"rule": "R-NN", "verdict": "violation|consider|unmeasured", "line": <n or null>, "text": "<verbatim line or empty>", "note": "<one clause>"}`; a file with nothing to report gets `[]`. Keep the five most material findings per file — `audit.py` drops anything past five regardless and counts it.
 

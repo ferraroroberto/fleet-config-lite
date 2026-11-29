@@ -18,7 +18,7 @@ The Copilot hooks (session state, chief inbox, chief guard), the lite fleet chie
 | `skills/slides/` | Two-phase HTML presentation builder (briefing gate → component-composed, Chrome-verified 16:9 slides): `SKILL.md` + `assets/` (design system, component catalog, criteria, template, icon gallery, examples) + stdlib-only `scripts/` (`propagate.py` style fan-out, `make_print.py` print/PDF export, `build_catalog.py`, which generates `assets/catalog.json` from the `components.md` ledger and checks the two for drift, `lint_deck.py`, which classifies a deck's CSS as catalog, deck-local or ad-hoc, gates "final" on exit 0, and writes an inventory report beside an older deck; `component_request.py`, which turns each deck-local block into a copy-free request for the catalog; and `rebase_deck.py`, which swaps local blocks for the merged catalog blocks), ported from the private life-os repo and since extended here: the component catalog is a versioned ledger with use-when rules and anchored CSS blocks. A computer that already has decks follows [docs/slides-adoption.md](docs/slides-adoption.md) |
 | `skills/_lib/` | The helpers those skills share: `issue_host.py` (remote-URL parser, managed-issue marker, gh/glab issue argv), `git_run.py` (the one `git` spawn), `no_window.py`, and `runtime_files.py` with its `fleet_core/` guarded writer |
 | `global-instructions.md` | Canonical, agent-agnostic global instructions; `install.ps1` links it to `~/.copilot/copilot-instructions.md` (see "The global instructions file" below) |
-| `scripts/*_ratchet.py`, `.ratchets/<name>.json` | Twelve vendored baseline-and-ratchet quality gates (static, structure, instruction, doc-refs, dead-code, conventions, docs, comment, runtime write, request budget, port host, clean tree), test-time only — see "The ratchets" below |
+| `scripts/*_ratchet.py`, `.ratchets/<name>.json` | Thirteen vendored baseline-and-ratchet quality gates (static, structure, instruction, doc-refs, dead-code, conventions, docs, comment, runtime write, request budget, port host, clean tree), test-time only — see "The ratchets" below |
 | `install.ps1` | Links the instructions file and the skills above into `%USERPROFILE%\.copilot\` (idempotent) |
 
 ## Install
@@ -111,9 +111,13 @@ Host is detected from `origin` like the other skills: the GitHub path is exercis
 
 The skills are stdlib only; the test run's one dev dependency is ruff (`requirements-dev.txt`, pinned), and nothing in it ships to the machines `install.ps1` wires up.
 
+### Naming
+
+Before naming anything, read the fleet glossary (`docs/fleet-glossary.md`) and this repo's `GLOSSARY.md`. The glossary ratchet (`scripts/glossary_ratchet.py`) in the test run fails a new use of a word either lists under _Avoid_.
+
 ### The ratchets
 
-Twelve vendored baseline-and-ratchet quality gates run inside `python -m unittest discover -s tests` — each wraps a `project-scaffolding` script byte-for-byte, declared in `.fleet.toml`'s `[vendored]` table and configured by its own table there. All twelve share the same mechanics: existing debt sits in a committed baseline (`.ratchets/<name>.json`), baselined and never excluded, so nothing may grow past its baselined count; shrink a baseline with `--update-baseline`, grow one only with the explicit `--allow-additions` flag (which shows in review); and exit 3 — the detector could not run — always fails the test as **NOT CONFIRMED**, never folded into a pass. Every baseline here is empty, the request budget's, port host's and clean tree's included. None needs anything beyond stdlib to run except the static ratchet.
+Thirteen vendored baseline-and-ratchet quality gates run inside `python -m unittest discover -s tests` — each wraps a `project-scaffolding` script byte-for-byte, declared in `.fleet.toml`'s `[vendored]` table and configured by its own table there. All thirteen share the same mechanics: existing debt sits in a committed baseline (`.ratchets/<name>.json`), baselined and never excluded, so nothing may grow past its baselined count; shrink a baseline with `--update-baseline`, grow one only with the explicit `--allow-additions` flag (which shows in review); and exit 3 — the detector could not run — always fails the test as **NOT CONFIRMED**, never folded into a pass. Every baseline here is empty, the request budget's, port host's and clean tree's included. None needs anything beyond stdlib to run except the static ratchet.
 
 | Ratchet | Fails on | Config table |
 |---|---|---|
@@ -129,5 +133,6 @@ Twelve vendored baseline-and-ratchet quality gates run inside `python -m unittes
 | request budget | a rising count of fixed-rate browser polls, poll intervals under 2 s, undeclared fast server loops, directory scans in request handlers, default-pool submits, or a web app without the timing middleware | `[request_budget_ratchet]` |
 | port host | a port or machine-local host literal (private-LAN or tailnet address) written in tracked scripts or code (this repo reads no port, so the baseline is empty) | `[port_host_ratchet]` |
 | clean tree | an install that adds, changes or deletes a tracked or untracked path: it runs `install.ps1` once against a scratch profile and compares `git status` before and after; NOT CONFIRMED when the smoke cannot run | `[clean_tree_ratchet]` |
+| glossary | a new use of a word the fleet glossary or `GLOSSARY.md` lists under _Avoid_, or a malformed glossary entry | `[glossary_ratchet]` |
 
 Per-ratchet specifics that don't fit the table — the static ratchet's extra prerequisites (ruff + Node's `npx` for `jscpd`), the guarded writer behind the runtime-write ratchet, and the rest — live in [docs/ratchets.md](docs/ratchets.md).

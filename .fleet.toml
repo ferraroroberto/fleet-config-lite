@@ -5,7 +5,7 @@
 layer        = "enabling"
 icon         = "🧰"
 display_name = "Fleet Config Lite"
-description  = "Lite fleet-config: audit, learning-log, prompt-audit and slides skills plus the global instructions."
+description  = "Lite fleet-config: shared skills and global instructions for agents."
 shape        = "skills-governance"
 
 [vendored]

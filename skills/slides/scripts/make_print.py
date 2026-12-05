@@ -14,8 +14,8 @@ selectors stop matching in the process, which is precisely what forces the
 light-base tokens. Page geometry is ``@page { size: 338mm 190mm landscape }``
 (exact 16:9), one slide per page via ``page-break-after``.
 
-Stdlib only, by design (this repo keeps no virtualenv). The optional PDF step
-shells out to Chrome headless.
+Stdlib only, by design (it must run on any Python 3.11+ with nothing installed).
+The optional PDF step shells out to Chrome headless.
 """
 
 from __future__ import annotations

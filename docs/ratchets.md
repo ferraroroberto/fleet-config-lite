@@ -64,6 +64,7 @@ The enabled rules are the `rules` key of `[conventions_ratchet]` in
 | `state-literal` | a lifecycle string (`"running"`, `"failed"`) compared with or stored in a state-named variable, attribute or key |
 | `state-set-repeat` | the same set of two or more lifecycle strings spelled out in more than one module |
 | `state-write` | a boolean or `None` written to a lifecycle-named attribute or key from more than one module |
+| `launcher-tmp-ignored` | `.gitignore` leaving `.launcher-tmp/`, where App Launcher writes pasted files, unignored |
 
 Test modules are held only to `no-window`, `browser-per-iteration` and
 `host-identity`, and `host-identity` applies to nothing else. The three

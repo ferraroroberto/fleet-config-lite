@@ -17,7 +17,7 @@ Guarantees:
   * every block found in the source must exist exactly once in every target;
     a missing or duplicated anchor aborts the whole run with a loud, per-file
     error before a single byte is written (atomic: validate all, then write all);
-  * stdlib only, by design (this repo keeps no virtualenv).
+  * stdlib only, by design (it must run on any Python 3.11+ with nothing installed).
 """
 
 from __future__ import annotations

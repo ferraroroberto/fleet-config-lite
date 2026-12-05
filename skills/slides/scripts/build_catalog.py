@@ -17,7 +17,7 @@ unless ``- **CSS:** base zone`` says its styles live in the shared base zone.
 The ``## Chooser`` table must name every component. Anything missing or
 inconsistent fails generation with the entry named.
 
-Stdlib only, by design (this repo keeps no virtualenv).
+Stdlib only, by design (it must run on any Python 3.11+ with nothing installed).
 """
 
 from __future__ import annotations

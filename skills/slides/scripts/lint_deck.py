@@ -28,8 +28,8 @@ properties, and writes the report beside the deck; it refuses a deck folder
 inside a git work tree unless the report path is ignored there, so client
 material never lands in a tracked path.
 
-Stdlib only, by design (this repo keeps no virtualenv); writes go through the
-sibling ``skills/_lib`` guarded writer.
+Stdlib only, by design (it must run on any Python 3.11+ with nothing installed);
+writes go through the sibling ``skills/_lib`` guarded writer.
 """
 
 from __future__ import annotations

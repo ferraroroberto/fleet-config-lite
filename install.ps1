@@ -68,7 +68,7 @@ if ($shared) {
 }
 
 # --- resolve a real python.exe (avoid the WindowsApps alias, which can hang
-# --- when spawned non-interactively from a hook)
+# --- when spawned non-interactively)
 $python = $null
 $candidates = @()
 if ($env:LOCALAPPDATA) {
@@ -142,7 +142,8 @@ if (-not $skipInstructions) {
         Write-Host "[ok] instructions symlink -> $instructionsTarget"
     } catch {
         # Marker first line = the ownership signal the next run looks for.
-        # BOM-less UTF-8, same reasoning as the hook config above.
+        # WriteAllText writes BOM-less UTF-8; Windows PowerShell 5.1's Set-Content
+        # would put a BOM at the head of the instructions text.
         $body = [System.IO.File]::ReadAllText($instructionsSource)
         [System.IO.File]::WriteAllText($instructionsTarget, $instructionsMarker + "`r`n`r`n" + $body)
         Write-Host "[ok] instructions copied  -> $instructionsTarget (symlink unavailable)"

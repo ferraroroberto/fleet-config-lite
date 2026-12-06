@@ -18,7 +18,7 @@ docs/slides-adoption.md          moving a computer's existing decks onto the sli
 
 ## Folders and subpackages
 
-- `skills/_lib/` — `runtime_files.py`, the flat import name for the ported `fleet_core/runtime_files.py` guarded writer that the learning-log and slides scripts share (a re-export, so the guarded-folder set is defined once), `git_run.py`, the one place `git` is spawned, `no_window.py`, and `issue_host.py`, the remote-URL parser, managed-issue marker and gh/glab issue argv the codebase-audit, prompt-audit and learning-log scripts share.
+- `skills/_lib/` — `runtime_files.py`, the flat import name for the ported `fleet_core/runtime_files.py` guarded writer that the learning-log and slides scripts share (a re-export, so the guarded-folder set is defined once), `git_run.py`, the one place `git` is spawned, `no_window.py`, and `issue_host.py`, the remote-URL parser, managed-issue marker and gh/glab issue argv the codebase-audit, prompt-audit and learning-log scripts share. `send_file.py` is the entry point every session runs to send the owner a file; it has no skill folder because the global instructions name it.
 - `skills/codebase-audit/` — `SKILL.md` and `audit_gate.py`; `audit-fleet` and `cleanup-fleet` are `SKILL.md` only.
 - `skills/learning-log/` — `SKILL.md` and `gather.py`.
 - `skills/prompt-audit/` — `SKILL.md`, `audit.py` (the entry point), `audit_lint.py` (its text and lint layer), `audit_refs.py` (file kinds, code fences, referenced docs and bundled-script imports), `rules.md` and `sources.toml`.

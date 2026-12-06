@@ -29,6 +29,14 @@ today). Deliberately small; grow it as real corrections accumulate.
 - Implement only what was asked. Three similar lines beat a premature
   abstraction.
 
+## Showing the owner a file
+
+To put a screenshot, chart or report in front of the owner in this session's chat view instead of only naming a path, run `skills/_lib/send_file.py` from the fleet-config-lite checkout (its `.venv` Python; the same folder is junctioned at `~/.copilot/skills/_lib/`) with the file's path and an optional `--caption "..."`. It prints exactly one line: `SENT=<id>` (it shows as a tap-to-open card), `REFUSED=<reason>: <msg>` (the launcher said no; relay it) or `UNAVAILABLE=<reason>` (nothing is known to be sent; say so, never report it as sent).
+
+- Files only from this session's project folder or the agent temp folder the launcher allows; a path outside them comes back `REFUSED`.
+- Never secrets, and never anything bound for a forge issue or merge request.
+- A session with a native send-file tool uses that instead.
+
 ## Markdown for issues/PRs
 
 - Rendered issue/MR bodies (GitHub or GitLab) are not hard-wrapped —

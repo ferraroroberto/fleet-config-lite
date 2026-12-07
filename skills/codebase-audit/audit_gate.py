@@ -17,7 +17,15 @@ Subcommands (all take `--repo-path`, default: the current directory):
   get --kind <bucket|ledger>
         Prints {"number": N|null, "body": "...", "strays": [...]}.
   upsert --kind <bucket> --label L --title T --body-file F
-        Creates or edits the one managed issue for that kind; prints its URL.
+        Edits the one open managed issue for that kind (how /cleanup-fleet ticks
+        fixed items); prints its URL. Never creates one: audits no longer file
+        cleanup issues, and it exits non-zero when none is open.
+  owned
+        Prints which buckets a ratchet in the repo's `scripts/` already fails the
+        gate on, so the audit skips them and reports them as gate-enforced.
+  propose --proposals F [--dry-run]
+        Files at most three new `rule-proposal` issues from a proposals file, one
+        per rule name, never a name that was proposed before (open or closed).
   ledger-write
         Records the default-branch sha, today's date and the rubric sha.
 
@@ -73,6 +81,16 @@ KINDS = ("ledger",) + BUCKETS
 LEDGER_TITLE = "codebase-audit ledger"
 LEDGER_LABEL = "audit-meta"
 DEFAULT_THRESHOLD = 1000
+RULE_LABEL = "rule-proposal"
+MAX_NEW_PROPOSALS = 3  # a run that finds many kinds of defect still opens a small, reviewable batch
+# Bucket -> the ratchet scripts that must all be present in the audited repo's
+# `scripts/` for its gate to already fail on that bucket's findings. Documentation
+# and bug have no owner: they stay judgment reads.
+RATCHET_OWNERS = {
+    "stale": ("dead_code_ratchet.py",),
+    "slop": ("static_ratchet.py", "structure_ratchet.py"),
+}
+_RULE_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,60}$")
 # First existing file wins; its sha256 is the `rubric-sha` so a rubric edit
 # with no source change still triggers an audit. CLAUDE.md first: the private
 # tool hashes exactly that file, so a repo audited by both agrees on the hash.
@@ -110,6 +128,51 @@ def managed_numbers(issues: list[dict]) -> set[int]:
     """Every issue (any state) that is one of this repo's audit bucket issues."""
     return {i["number"] for i in issues
             if any(has_marker(i.get("body", ""), k) or title_matches(i.get("title", ""), k) for k in BUCKETS)}
+
+
+def owned_buckets(repo_path: str) -> dict[str, list[str]]:
+    """{bucket: ratchet scripts} for the buckets the repo's own gate already enforces."""
+    scripts = Path(repo_path) / "scripts"
+    return {b: [n[:-3] for n in names] for b, names in RATCHET_OWNERS.items()
+            if all((scripts / n).is_file() for n in names)}
+
+
+def proposal_title(name: str) -> str:
+    return f"rule-proposal: {name}"
+
+
+def render_proposal(p: dict) -> str:
+    """Issue body for one `check` proposal; paragraphs are single lines (rendered markdown)."""
+    evidence = "\n".join(f"- `{e.get('file', '?')}:{e.get('line', '?')}`" for e in p.get("evidence") or [])
+    return ("Proposed by `/codebase-audit`: a deterministic check for a kind of finding the audit keeps "
+            "re-finding by reading. Implement it in the gate or drop it; the audit files no cleanup issue "
+            "for the findings themselves.\n\n"
+            f"## Where it lives\n\n{p['enforcer']}\n\n## What it matches\n\n{p['matches']}\n\n"
+            f"## Expected false positives\n\n{p['false_positives']}\n"
+            + (f"\n## Evidence\n\n{evidence}\n" if evidence else ""))
+
+
+def select_proposals(proposals: list[dict], known_titles: set[str]) -> tuple[list[dict], list[str]]:
+    """(proposals to file, one skip line per proposal not filed). Only `check` verdicts that
+    name an enforcer, a match and false positives are implementable; a name already proposed
+    (open or closed) is never filed again; the cap bounds the batch."""
+    keep, skipped, seen = [], [], set(known_titles)
+    for p in proposals:
+        name = str(p.get("name", ""))
+        if p.get("verdict") != "check":
+            skipped.append(f"{name or '?'}: taste, dropped")
+        elif not _RULE_NAME_RE.match(name):
+            skipped.append(f"{name or '?'}: name must be lowercase kebab-case")
+        elif not all(str(p.get(k, "")).strip() for k in ("enforcer", "matches", "false_positives")):
+            skipped.append(f"{name}: a check needs enforcer, matches and false_positives; otherwise it is taste")
+        elif proposal_title(name) in seen:
+            skipped.append(f"{name}: already proposed")
+        elif len(keep) >= MAX_NEW_PROPOSALS:
+            skipped.append(f"{name}: past the cap of {MAX_NEW_PROPOSALS} per run")
+        else:
+            keep.append(p)
+            seen.add(proposal_title(name))
+    return keep, skipped
 
 
 def rubric_sha(data: bytes) -> str:
@@ -323,11 +386,15 @@ def _write_tmp(body: str) -> str:
     return f.name
 
 
-def upsert_issue(host: str, repo: str, kind: str, title: str, body: str, label: str) -> str:
-    """Create or edit the single managed issue for `kind`; never a second one."""
+def upsert_issue(host: str, repo: str, kind: str, title: str, body: str, label: str,
+                 create: bool = True) -> str:
+    """Create or edit the single managed issue for `kind`; never a second one.
+    `create=False` only edits an open one and exits when there is none."""
     keep, strays = plan(open_issues(host, repo, label), kind)
     if strays:
         print(f"warning: extra {kind} issues left untouched: {strays}", file=sys.stderr)
+    if keep is None and not create:
+        raise SystemExit(f"no open {kind} issue to edit: audits no longer file cleanup issues")
     tmp = _write_tmp(ensure_marker(body, kind))
     try:
         ensure_label(host, repo, label)
@@ -351,6 +418,28 @@ def comment_issue(host: str, repo: str, number: int, body: str) -> None:
             os.unlink(tmp)
         except OSError:
             pass
+
+
+def file_proposals(host: str, repo: str, proposals: list[dict], dry_run: bool) -> list[str]:
+    """Report lines for a proposals batch; files the new ones unless `dry_run`."""
+    known = {i["title"].strip() for i in list_issues(host, repo, RULE_LABEL)}
+    keep, skipped = select_proposals(proposals, known)
+    lines = [f"skipped: {s}" for s in skipped]
+    for p in keep:
+        title = proposal_title(p["name"])
+        if dry_run:
+            lines.append(f"would file: {title}")
+            continue
+        tmp = _write_tmp(render_proposal(p))
+        try:
+            ensure_label(host, repo, RULE_LABEL)
+            lines.append("filed: " + created_issue_url(_cli(host, create_issue_args(host, repo, title, tmp, RULE_LABEL))))
+        finally:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+    return lines
 
 
 # ---- subcommands ------------------------------------------------------------
@@ -417,11 +506,18 @@ def main(argv: list[str] | None = None) -> None:
     u.add_argument("--title", required=True)
     u.add_argument("--body-file", required=True)
     sub.add_parser("ledger-write")
+    sub.add_parser("owned")
+    pr = sub.add_parser("propose")
+    pr.add_argument("--proposals", required=True)
+    pr.add_argument("--dry-run", action="store_true", help="print what would be filed, write nothing")
     args = ap.parse_args(argv)
 
     repo_path = str(Path(args.repo_path).resolve())
     if args.cmd == "gate":
         print(json.dumps(cmd_gate(repo_path, args.threshold, not args.no_fetch, args.dry_run)))
+        return
+    if args.cmd == "owned":
+        print(json.dumps(owned_buckets(repo_path)))
         return
     host, repo = resolve_repo(repo_path)
     if args.cmd == "get":
@@ -431,7 +527,10 @@ def main(argv: list[str] | None = None) -> None:
         print(json.dumps({"number": keep, "body": body.replace("\r\n", "\n"), "strays": strays}))
     elif args.cmd == "upsert":
         body = Path(args.body_file).read_text(encoding="utf-8")
-        print(upsert_issue(host, repo, args.kind, args.title, body, args.label))
+        print(upsert_issue(host, repo, args.kind, args.title, body, args.label, create=False))
+    elif args.cmd == "propose":
+        data = json.loads(Path(args.proposals).read_text(encoding="utf-8"))
+        print("\n".join(file_proposals(host, repo, data.get("proposals") or [], args.dry_run)))
     elif args.cmd == "ledger-write":
         print(write_ledger(host, repo, repo_path))
 

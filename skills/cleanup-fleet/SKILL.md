@@ -5,8 +5,10 @@ description: Fix one bucket of /codebase-audit findings (bug, stale, slop or doc
 
 # cleanup-fleet (lite, one repo at a time)
 
-**Goal:** the fix half of `/audit-fleet`. Pick one bucket, find each sibling
-repo's managed `audit: <bucket> findings` issue, and work it through the
+**Goal:** drain the `audit: <bucket> findings` issues that earlier audits
+filed. `/audit-fleet` no longer files them (it proposes gate rules instead), so
+this skill has no new feed: it works the issues already open until they close.
+Pick one bucket, find each sibling repo's managed issue, and work it through the
 skills this repo already ships — nothing here reinvents the branch → gate →
 MR flow. Bounded by design: one repo per run unless told otherwise, so a run
 costs one issue's worth of credits, not a fleet's.

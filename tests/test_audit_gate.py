@@ -110,6 +110,62 @@ class SignificanceHelpersTests(unittest.TestCase):
         self.assertEqual(ag.detect_host("git@gitlab.example.com:g/p.git"), "gitlab")
 
 
+class RuleProposalTests(unittest.TestCase):
+    CHECK = {"verdict": "check", "enforcer": "conventions ratchet", "matches": "a bare timeout literal",
+             "false_positives": "UI animation delays"}
+
+    def _p(self, name: str, **over) -> dict:
+        return {**self.CHECK, "name": name, **over}
+
+    def test_only_implementable_new_checks_are_filed(self):
+        keep, skipped = ag.select_proposals(
+            [self._p("bare-timeout"), self._p("naming-taste", verdict="taste"),
+             self._p("no-fp", false_positives=""), self._p("Bad Name"), self._p("seen-before")],
+            {"rule-proposal: seen-before"})
+        self.assertEqual([p["name"] for p in keep], ["bare-timeout"])
+        self.assertEqual(len(skipped), 4)
+        self.assertTrue(any("already proposed" in s for s in skipped))
+
+    def test_batch_is_capped_and_repeats_in_one_batch_collapse(self):
+        names = [f"rule-{c}" for c in "abcde"]
+        keep, skipped = ag.select_proposals([self._p(n) for n in names] + [self._p("rule-a")], set())
+        self.assertEqual([p["name"] for p in keep], names[: ag.MAX_NEW_PROPOSALS])
+        self.assertEqual(len(skipped), 3)
+
+    def test_rendered_body_names_enforcer_matches_and_false_positives(self):
+        body = ag.render_proposal(self._p("bare-timeout", evidence=[{"file": "a.py", "line": 3}]))
+        for needle in ("conventions ratchet", "a bare timeout literal", "UI animation delays", "`a.py:3`"):
+            self.assertIn(needle, body)
+
+
+class RatchetOwnershipTests(unittest.TestCase):
+    def test_bucket_is_owned_only_when_every_ratchet_is_present(self):
+        with tempfile.TemporaryDirectory() as td:
+            scripts = Path(td) / "scripts"
+            scripts.mkdir()
+            self.assertEqual(ag.owned_buckets(td), {})
+            (scripts / "dead_code_ratchet.py").write_text("", encoding="utf-8")
+            (scripts / "static_ratchet.py").write_text("", encoding="utf-8")
+            self.assertEqual(ag.owned_buckets(td), {"stale": ["dead_code_ratchet"]})
+            (scripts / "structure_ratchet.py").write_text("", encoding="utf-8")
+            self.assertEqual(sorted(ag.owned_buckets(td)), ["slop", "stale"])
+
+
+class NoCleanupIssueTests(unittest.TestCase):
+    def test_upsert_without_create_refuses_when_no_issue_is_open(self):
+        calls: list[list[str]] = []
+        orig_open, orig_cli = ag.open_issues, ag._cli
+        ag.open_issues = lambda *a: []
+        ag._cli = lambda host, args: calls.append(args) or ""
+        try:
+            with self.assertRaises(SystemExit) as cm:
+                ag.upsert_issue("github", "o/r", "slop", "audit: slop findings", "body", "slop", create=False)
+        finally:
+            ag.open_issues, ag._cli = orig_open, orig_cli
+        self.assertIn("no longer file cleanup issues", str(cm.exception))
+        self.assertEqual(calls, [])
+
+
 class GitIntegrationTests(unittest.TestCase):
     """A throwaway repo: baseline → docs-only commit → self-fix commit → source commit."""
 

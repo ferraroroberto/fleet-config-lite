@@ -63,7 +63,8 @@ To put a screenshot, chart or report in front of the owner in this session's cha
 (gate + MR + merge), `/issue-yolo N` (end-to-end, no plan gate, gate still
 mandatory) — installed from app-launcher-lite's `copilot/` folder by its
 `copilot/install.ps1`, not by this repo.
-Resting-state quality: `/codebase-audit` (gated, at most four living
-backlog issues per repo), `/audit-fleet` (siblings, capped per run),
-`/cleanup-fleet <bucket>` (one repo per run) — never re-audit a repo that
-has not grown.
+Resting-state quality: `/codebase-audit` (gated; proposes a deterministic
+gate check per kind of finding and files no cleanup issue), `/audit-fleet`
+(siblings, capped per run, monthly), `/cleanup-fleet <bucket>` (drains
+older audit issues, one repo per run) — never re-audit a repo that has not
+grown.

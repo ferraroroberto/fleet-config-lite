@@ -1,8 +1,8 @@
 # Ratchets
 
-Per-ratchet specifics for the fourteen vendored baseline-and-ratchet quality gates
+Per-ratchet specifics for the fifteen vendored baseline-and-ratchet quality gates
 listed in the root [README.md](../README.md)'s "The ratchets" table. The
-mechanics shared by all fourteen — vendoring, the never-shrinks-except-by-review
+mechanics shared by all fifteen — vendoring, the never-shrinks-except-by-review
 baseline, exit 3 always failing as NOT CONFIRMED — are stated once there; this
 page only carries what differs per ratchet.
 
@@ -118,3 +118,7 @@ Vendored with the same `scripts/ratchet_baseline.py`; the baseline is `.ratchets
 ## personal data
 
 Vendored with the same `scripts/ratchet_baseline.py`; the baseline is `.ratchets/personal-data.json`, which holds paths and counts only. This repo is public, so every rule is on and nothing is excluded; the tests fail if `[personal_data_ratchet]` gains a `rules` or `exclude` key. The term rules read the machine-local list described in the README's Tests section, so a machine without one is exit 3, NOT CONFIRMED. A finding prints as file, line and rule, never the matched text. Replace a new hit with a placeholder; one that must stay carries `<rule>-exempt: <reason>`, printed on every run.
+
+## start here
+
+Vendored with the same `scripts/ratchet_baseline.py`; the baseline is `.ratchets/start-here.json`. It fails when `docs/start-here.md` or `docs/quick-reference.md` is missing, when the README has no Markdown link to the start page, when the start page loses a numbered step's `Check:` or `If it fails:` line or its closing `## For an agent` section, and when either page still holds template text. This repo installs by script and runs nothing, so the pages say so: the quick reference lists no port and no daemon. The baseline is empty. The ratchet reads text only; the commands on the start page were run once against a scratch profile when it was written,. Rules: [start-here-ratchet.md](start-here-ratchet.md).

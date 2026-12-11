@@ -137,6 +137,8 @@ if ($shared) {
     }
 }
 if (-not $skipInstructions) {
+    # A machine where copilot login has not run yet has no home folder, and both the symlink and the copy write into it.
+    New-Item -ItemType Directory -Force -Path $copilotHome | Out-Null
     try {
         New-Item -ItemType SymbolicLink -Path $instructionsTarget -Target $instructionsSource | Out-Null
         Write-Host "[ok] instructions symlink -> $instructionsTarget"

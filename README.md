@@ -19,16 +19,15 @@ The Copilot hooks (session state, chief inbox, chief guard), the lite fleet chie
 | `skills/_lib/` | The helpers those skills share: `issue_host.py` (remote-URL parser, managed-issue marker, gh/glab issue argv), `git_run.py` (the one `git` spawn), `no_window.py`, and `runtime_files.py` with its `fleet_core/` guarded writer |
 | `skills/_lib/send_file.py` | Sends a file to the owner's chat view from any session opened in app-launcher-lite: one `SENT=` / `REFUSED=` / `UNAVAILABLE=` line (exit 0 / 1 / 2); `global-instructions.md` tells every session how to call it |
 | `global-instructions.md` | Canonical, agent-agnostic global instructions; `install.ps1` links it to `~/.copilot/copilot-instructions.md` (see "The global instructions file" below) |
-| `scripts/*_ratchet.py`, `.ratchets/<name>.json` | Fourteen vendored baseline-and-ratchet quality gates (static, structure, instruction, doc-refs, dead-code, conventions, docs, comment, runtime write, request budget, port host, clean tree, glossary, personal data), test-time only — see "The ratchets" below |
+| `scripts/*_ratchet.py`, `.ratchets/<name>.json` | Fifteen vendored baseline-and-ratchet quality gates (static, structure, instruction, doc-refs, dead-code, conventions, docs, comment, runtime write, request budget, port host, clean tree, glossary, personal data, start here), test-time only — see "The ratchets" below |
 | `install.ps1` | Links the instructions file and the skills above into `%USERPROFILE%\.copilot\` (idempotent) |
+| `docs/start-here.md`, `docs/quick-reference.md` | The fleet's two guide pages: install in numbered steps with a check each, and processes, state and the restart matrix |
 
 ## Install
 
-```powershell
-git clone https://github.com/ferraroroberto/fleet-config-lite
-cd fleet-config-lite
-powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
-```
+Clone the repo and run `install.ps1`: [docs/start-here.md](docs/start-here.md) walks it step by step, and [docs/quick-reference.md](docs/quick-reference.md) says how the pieces fit.
+
+## What the installer writes
 
 Install app-launcher-lite's `copilot/` folder separately (`copilot\install.ps1`) for the hooks, the chief and the issue skills. The two installers write different things; run this one last on a machine that migrates, because app-launcher-lite's `-Migrate` removes every skill link into a fleet-config-lite checkout and this installer puts back the ones this repo still owns.
 
@@ -122,7 +121,7 @@ Before naming anything, read the fleet glossary (`docs/fleet-glossary.md`) and t
 
 ### The ratchets
 
-Fourteen vendored baseline-and-ratchet quality gates run inside `python -m unittest discover -s tests` — each wraps a `project-scaffolding` script byte-for-byte, declared in `.fleet.toml`'s `[vendored]` table and configured by its own table there. All fourteen share the same mechanics: existing debt sits in a committed baseline (`.ratchets/<name>.json`), baselined and never excluded, so nothing may grow past its baselined count; shrink a baseline with `--update-baseline`, grow one only with the explicit `--allow-additions` flag (which shows in review); and exit 3 — the detector could not run — always fails the test as **NOT CONFIRMED**, never folded into a pass. The glossary baseline holds existing hits; every other baseline is empty. Two need more than stdlib and this checkout: the static ratchet's tools, and the personal-data ratchet's machine-local term list.
+Fifteen vendored baseline-and-ratchet quality gates run inside `python -m unittest discover -s tests` — each wraps a `project-scaffolding` script byte-for-byte, declared in `.fleet.toml`'s `[vendored]` table and configured by its own table there. All fifteen share the same mechanics: existing debt sits in a committed baseline (`.ratchets/<name>.json`), baselined and never excluded, so nothing may grow past its baselined count; shrink a baseline with `--update-baseline`, grow one only with the explicit `--allow-additions` flag (which shows in review); and exit 3 — the detector could not run — always fails the test as **NOT CONFIRMED**, never folded into a pass. The glossary baseline holds existing hits; every other baseline is empty. Two need more than stdlib and this checkout: the static ratchet's tools, and the personal-data ratchet's machine-local term list.
 
 | Ratchet | Fails on | Config table |
 |---|---|---|
@@ -140,5 +139,6 @@ Fourteen vendored baseline-and-ratchet quality gates run inside `python -m unitt
 | clean tree | an install that adds, changes or deletes a tracked or untracked path: it runs `install.ps1` once against a scratch profile and compares `git status` before and after; NOT CONFIRMED when the smoke cannot run | `[clean_tree_ratchet]` |
 | glossary | a new use of a word the fleet glossary or `GLOSSARY.md` lists under _Avoid_, or a malformed glossary entry | `[glossary_ratchet]` |
 | personal data | a rising per-file count of local user paths, personal email addresses, the owner's handle used as a value, or a term from the machine-local list; NOT CONFIRMED without that list | `[personal_data_ratchet]` |
+| start here | `docs/start-here.md` or `docs/quick-reference.md` missing or holding template text, a README with no link to the start page, or a start-page step without its `Check:` or `If it fails:` line | `[start_here_ratchet]` |
 
 Per-ratchet specifics that don't fit the table — the static ratchet's extra prerequisites (ruff + Node's `npx` for `jscpd`), the guarded writer behind the runtime-write ratchet, and the rest — live in [docs/ratchets.md](docs/ratchets.md).

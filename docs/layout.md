@@ -11,6 +11,8 @@ skills/<name>/SKILL.md           one folder per skill; its helpers sit beside it
 scripts/                         vendored scaffold ratchets and helpers, plus the static gate wrapper
 .ratchets/<name>.json            one committed baseline per ratchet
 tests/                           stdlib unittest, one file per module under test
+docs/start-here.md               install and verify, step by step
+docs/quick-reference.md          processes, ports, state and restart matrix
 docs/layout.md                   this file
 docs/ratchets.md                 what differs per ratchet
 docs/slides-adoption.md          moving a computer's existing decks onto the slides catalog

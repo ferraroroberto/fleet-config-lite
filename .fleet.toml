@@ -9,6 +9,9 @@ description  = "Lite fleet-config: shared skills and global instructions for age
 shape        = "skills-governance"
 
 [vendored]
+start_here_ratchet = { src = "scripts/ratchets/start_here_ratchet.py", sha = "adbee1bb5cb91ec62955d6aa37a9fce6c3636b32", dest = "scripts/start_here_ratchet.py" }
+run_ratchets = { src = "scripts/ratchets/run_ratchets.py", sha = "adbee1bb5cb91ec62955d6aa37a9fce6c3636b32", dest = "scripts/run_ratchets.py" }
+start_here_ratchet_doc = { src = "docs/start-here-ratchet.md", sha = "adbee1bb5cb91ec62955d6aa37a9fce6c3636b32", dest = "docs/start-here-ratchet.md" }
 port_host_ratchet = { src = "scripts/ratchets/port_host_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/port_host_ratchet.py" }
 ratchet_baseline = { src = "scripts/ratchets/ratchet_baseline.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/ratchet_baseline.py" }
 personal_data_ratchet = { src = "scripts/ratchets/personal_data_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/personal_data_ratchet.py" }
@@ -246,3 +249,7 @@ baseline = ".ratchets/glossary.json"
 [personal_data_ratchet]
 enabled  = true
 baseline = ".ratchets/personal-data.json"
+
+[start_here_ratchet]
+enabled = true
+# exempt = "a library with nothing to install"  # a reason; docs/start-here-ratchet.md

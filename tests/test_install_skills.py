@@ -117,6 +117,22 @@ class InstallSkillsTests(unittest.TestCase):
         for tool in ("Copilot CLI", "glab"):
             self.assertRegex(proc.stdout, rf"\[(ok|missing)\] {tool}")
 
+    def test_a_missing_copilot_home_is_created_and_a_rerun_changes_nothing(self) -> None:
+        self.home.rmdir()
+
+        def snapshot() -> dict[str, str]:
+            return {str(p.relative_to(self.home)): p.read_text(encoding="utf-8")
+                    for p in sorted(self.home.rglob("*")) if p.is_file()}
+
+        first = self.install()
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        self.assertTrue((self.home / "copilot-instructions.md").exists())
+        self.assertTrue((self.home / "skills" / "demo").is_junction())
+        before = snapshot()
+        second = self.install()
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        self.assertEqual(snapshot(), before)
+
     def test_a_shared_machine_changes_nothing_for_other_sessions(self) -> None:
         other = self.root / "full-fleet" / "skills"
         self.junction(self.profile / ".agents" / "skills", other)

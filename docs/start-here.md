@@ -14,8 +14,7 @@ glab --version
 ```
 
 - **Check:** each command prints a version, and Python is 3.11 or newer.
-- **If it fails:** install the missing tool, open a new terminal and run the check again. Run `copilot login` before step 3: the installer needs Copilot's home folder to exist.
-
+- **If it fails:** install the missing tool, open a new terminal and run the check again.
 ## 2. Clone
 
 ```powershell
@@ -35,8 +34,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
 The installer links `global-instructions.md` into Copilot's home, junctions each folder under `skills/` there, creates this checkout's `.venv` (stdlib only) and prints a checklist.
 
 - **Check:** the run exits 0, ends with `Done.` and prints no `[missing]` line. Running it a second time changes nothing.
-- **If it fails:** a `[missing]` line names the tool and the command that fixes it. A `[skip]` line means the target already holds something that is not this repo's, and was left alone: move it away and run the installer again. A "Could not find a part of the path" error means Copilot's home folder does not exist yet: run `copilot login`, then install again.
-
+- **If it fails:** a `[missing]` line names the tool and the command that fixes it. A `[skip]` line means the target already holds something that is not this repo's, and was left alone: move it away and run the installer again.
 ## 4. Sign in to the hosts (human)
 
 The audit and learning-log skills read issues and merge requests through `gh` (GitHub) or `glab` (GitLab), whichever host the repo's `origin` points at.

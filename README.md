@@ -140,5 +140,6 @@ Fifteen vendored baseline-and-ratchet quality gates run inside `python -m unitte
 | glossary | a new use of a word the fleet glossary or `GLOSSARY.md` lists under _Avoid_, or a malformed glossary entry | `[glossary_ratchet]` |
 | personal data | a rising per-file count of local user paths, personal email addresses, the owner's handle used as a value, or a term from the machine-local list; NOT CONFIRMED without that list | `[personal_data_ratchet]` |
 | start here | `docs/start-here.md` or `docs/quick-reference.md` missing or holding template text, a README with no link to the start page, or a start-page step without its `Check:` or `If it fails:` line | `[start_here_ratchet]` |
+| security | a new High finding from ruff's bandit codes, Semgrep or pip-audit, or a new finding in a file the change touches; NOT CONFIRMED when semgrep or pip-audit (isolated tools on `PATH`) is missing | `[security_ratchet]` |
 
 Per-ratchet specifics that don't fit the table — the static ratchet's extra prerequisites (ruff + Node's `npx` for `jscpd`), the guarded writer behind the runtime-write ratchet, and the rest — live in [docs/ratchets.md](docs/ratchets.md).

@@ -26,17 +26,17 @@ RUN_TIMEOUT_S = 180
 _NO_WINDOW = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 
 
-def run_ratchet(script: Path = SCRIPT) -> tuple[int, str]:
+def run_ratchet(script: Path = SCRIPT, timeout: float = RUN_TIMEOUT_S) -> tuple[int, str]:
     """`(exit_code, output)`; a script that hangs or cannot start reads as exit 3."""
     try:
         proc = subprocess.run(
             [sys.executable, str(script)],
             cwd=REPO_ROOT, capture_output=True, text=True, encoding="utf-8",
             errors="replace", stdin=subprocess.DEVNULL, creationflags=_NO_WINDOW,
-            timeout=RUN_TIMEOUT_S, check=False,
+            timeout=timeout, check=False,
         )
     except subprocess.TimeoutExpired:
-        return 3, f"{script.name} did not finish in {RUN_TIMEOUT_S}s"
+        return 3, f"{script.name} did not finish in {timeout:g}s"
     except OSError as exc:
         return 3, f"{script.name} could not start: {exc}"
     return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
@@ -47,9 +47,9 @@ def passed(code: int) -> bool:
     return code == 0
 
 
-def assert_ratchet_passes(case: unittest.TestCase, script: Path) -> None:
+def assert_ratchet_passes(case: unittest.TestCase, script: Path, timeout: float = RUN_TIMEOUT_S) -> None:
     """Run one vendored ratchet and fail `case` unless it exits 0; exit 3 reads as NOT CONFIRMED."""
-    code, output = run_ratchet(script)
+    code, output = run_ratchet(script, timeout)
     case.assertTrue(passed(code), f"exit {code}" + (" (NOT CONFIRMED)" if code == 3 else "") + f"\n{output}")
 
 

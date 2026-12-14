@@ -31,7 +31,7 @@ cd fleet-config-lite
 powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
 ```
 
-The installer links `global-instructions.md` into Copilot's home, junctions each folder under `skills/` there, creates this checkout's `.venv` (stdlib only) and prints a checklist.
+The installer links `global-instructions.md` into Copilot's home, junctions each folder under `skills/` there, creates this checkout's `.venv` (stdlib only), raises that venv's `pip` past published advisories (needs network when the venv is new) and prints a checklist.
 
 - **Check:** the run exits 0, ends with `Done.` and prints no `[missing]` line. Running it a second time changes nothing.
 - **If it fails:** a `[missing]` line names the tool and the command that fixes it. A `[skip]` line means the target already holds something that is not this repo's, and was left alone: move it away and run the installer again.

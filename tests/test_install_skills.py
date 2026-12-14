@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import venv
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -84,6 +85,16 @@ class InstallSkillsTests(unittest.TestCase):
         link = self.home / "skills" / "demo"
         self.assertTrue(link.is_junction())
         self.assertEqual((self.repo / "skills" / "demo" / "SKILL.md").read_text(encoding="utf-8"), "demo")
+
+    def test_a_venv_pip_that_cannot_be_raised_is_reported_missing(self) -> None:
+        venv.create(self.repo / ".venv", with_pip=False)  # no pip: the upgrade fails offline
+        env = {**os.environ, "COPILOT_HOME": str(self.home), "USERPROFILE": str(self.profile)}
+        proc = subprocess.run([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                               str(self.repo / "install.ps1"), "-SkipChecklist"],
+                              capture_output=True, text=True, timeout=180, env=env, creationflags=NO_WINDOW)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("[missing] venv pip", proc.stdout)
+        self.assertNotIn("[ok] venv pip", proc.stdout)
 
     def test_a_dedicated_machine_links_the_instructions_and_writes_no_hook(self) -> None:
         proc = self.install()

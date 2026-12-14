@@ -10,7 +10,8 @@
 # 2. Skills: junctions skills\<name> into %USERPROFILE%\.copilot\skills\<name>,
 #    only into a real folder and never over a skill this checkout does not own.
 # 3. This checkout's .venv (stdlib only; the audit and learning-log helpers run
-#    through .venv\Scripts\python.exe), unless -SkipVenv.
+#    through .venv\Scripts\python.exe), with its pip raised to the floor set below,
+#    unless -SkipVenv.
 # 4. A short checklist (Copilot CLI, glab, the venv) unless -SkipChecklist.
 # It also warns about what an older install of this repo left behind: hook configs and
 # skill links that app-launcher-lite's copilot\install.ps1 -Migrate removes.
@@ -209,8 +210,11 @@ if (-not $shared -and (Test-Path -LiteralPath $skillsDir)) {
 }
 
 # --- this checkout's venv: the audit and learning-log helpers are stdlib only, so the
-# --- venv holds nothing but the interpreter.
+# --- venv holds nothing but the interpreter and its pip.
 $venvPython = Join-Path $repo '.venv\Scripts\python.exe'
+# The pip a venv is created with can carry published advisories; this is the oldest
+# release clear of those the security ratchet found.
+$pipFloor = '26.2'
 if ($SkipVenv) {
     Write-Host '[skip] venv (-SkipVenv)'
 } elseif (Test-Path $venvPython) {
@@ -218,6 +222,16 @@ if ($SkipVenv) {
 } else {
     & $python -m venv (Join-Path $repo '.venv')
     if (Test-Path $venvPython) { Write-Host "[ok] venv created -> $venvPython" } else { Write-Host '[missing] venv could not be created' }
+}
+if (-not $SkipVenv -and (Test-Path $venvPython)) {
+    # pip needs no network when the floor is already met, so a re-run changes nothing.
+    # 'Continue' keeps PowerShell 5.1 from ending the run on pip's stderr.
+    $ErrorActionPreference = 'Continue'
+    & $venvPython -m pip install --quiet --disable-pip-version-check "pip>=$pipFloor"
+    $pipExit = $LASTEXITCODE
+    $ErrorActionPreference = 'Stop'
+    if ($pipExit -eq 0) { Write-Host "[ok] venv pip is $pipFloor or newer" }
+    else { Write-Host "[missing] venv pip $pipFloor or newer: check the network, then re-run install.ps1" }
 }
 
 # --- checklist: every line is ok or missing, never assumed. Git access to GitLab, the

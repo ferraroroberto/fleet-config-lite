@@ -1,10 +1,4 @@
 {
   "version": 1,
-  "entries": [
-    {"key": "pip-audit:PYSEC-2026-1796:pip", "file": "(environment)"},
-    {"key": "pip-audit:PYSEC-2026-196:pip", "file": "(environment)"},
-    {"key": "pip-audit:PYSEC-2026-2875:pip", "file": "(environment)"},
-    {"key": "pip-audit:PYSEC-2026-2876:pip", "file": "(environment)"},
-    {"key": "pip-audit:PYSEC-2026-3721:pip", "file": "(environment)"}
-  ]
+  "entries": []
 }

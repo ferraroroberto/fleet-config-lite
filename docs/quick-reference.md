@@ -6,7 +6,7 @@ fleet-config-lite is a set of Copilot CLI skills and one global instructions fil
 
 | Process | Started by | Does |
 |---|---|---|
-| `install.ps1` | you, once and after a move | links the instructions file and the skills into Copilot's home, creates `.venv`, prints a checklist |
+| `install.ps1` | you, once and after a move | links the instructions file and the skills into Copilot's home, creates `.venv`, writes the fleet paths answer into `~/.fleet`, prints a checklist |
 | a skill's script (`audit_gate.py`, `audit.py`, `gather.py`) | a Copilot session running that skill | does the counting, hashing and issue upserts for the skill, then exits |
 | the test run | you, or the gate | runs the fifteen ratchets and the unit tests, then exits |
 
@@ -22,6 +22,7 @@ None. The repo listens on nothing and reads no port.
 |---|---|---|
 | instructions link | `copilot-instructions.md` in Copilot's home | yes, relinked by `install.ps1` |
 | skill links | `skills/<name>` junctions in Copilot's home | yes, relinked by `install.ps1` |
+| fleet paths answer | `fleet.toml` and the `config`, `venv` and `root` junctions in `~/.fleet` (or `FLEET_HOME`) | yes, rewritten by `install.ps1` unless another config tree owns the folder |
 | ratchet baselines | `.ratchets/<name>.json`, committed | yes |
 | audit and learning-log ledgers | an open issue on the host, labelled `audit-meta` | yes, outside the checkout |
 | interpreter | `.venv`, stdlib only | yes, never committed |
@@ -32,6 +33,7 @@ None. The repo listens on nothing and reads no port.
 | You changed | Restart |
 |---|---|
 | a skill's `SKILL.md` or script | nothing to install; start a new Copilot session to load it |
+| the checkout's folder or the folder holding the repos | run `install.ps1` again (`-FleetRoot <folder>` when the repos are not beside this checkout) |
 | a new, renamed or removed folder under `skills/` | run `install.ps1` again, then start a new Copilot session |
 | `global-instructions.md` | start a new Copilot session; run `install.ps1` again if the installer copied the file instead of linking it |
 | a ratchet, `.fleet.toml` or a baseline | nothing; the next test run reads it |

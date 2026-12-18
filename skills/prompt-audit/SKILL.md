@@ -21,14 +21,14 @@ Files in this directory:
 - `rules.md` — the rule-set (`R-NN` blocks: tags, detect, why, fix shape, source). Its normalised sha256 is the ledger's `rubric-sha`.
 - `sources.toml` — one block per vendor page with its baseline sha and marker, plus the audience vocabulary that decides which rules are primary for a file.
 - `audit_lint.py` and `audit_refs.py` — the lint `plan` runs, and the file reads behind it (code fences, referenced docs, bundled-script imports).
-- `audit.py` — every exact step: `host`, `sources`, `diff-source`, `plan`, `digest`, `ledger-write`, `comment`. Stdlib only, Python 3.11+, `gh` or `glab` picked from the home repo's `origin`; it imports the sibling `skills/_lib/` (`issue_host.py`) for remote-URL parsing, the managed-issue marker and the gh/glab issue commands, plus `git_run.py` and `no_window.py` for the `git` spawn (which sets `GIT_OPTIONAL_LOCKS=0`) and the hidden console window.
+- `audit.py` — every exact step: `host`, `sources`, `diff-source`, `plan`, `digest`, `ledger-write`, `comment`. Stdlib only, Python 3.11+, `gh` or `glab` picked from the home repo's `origin`; it imports the sibling `skills/_lib/` (`fleet_paths.py` for the fleet root, `issue_host.py`) for remote-URL parsing, the managed-issue marker and the gh/glab issue commands, plus `git_run.py` and `no_window.py` for the `git` spawn (which sets `GIT_OPTIONAL_LOCKS=0`) and the hidden console window.
 
 `<py>` below is the Python 3.11+ interpreter; `<audit>` is `<base-dir>/audit.py`, where `<base-dir>` is this skill's directory as shown when the skill loads.
 
 ## Arguments
 
 - `--dry-run` — run every phase and print the plan, the judgments, the digest and the ledger body, but write nothing: `ledger-write --dry-run` prints the `ARGV=` it would run and spawns no write; no comment is posted. Reading the ledger is allowed.
-- `--repo <name>` (up to two) — audit exactly these sibling repos (directory names beside this checkout). Without it, `plan` takes the first two repos in audit order that have anything to scan: this repo, then `project-scaffolding` if present, then the rest alphabetically.
+- `--repo <name>` (up to two) — audit exactly these sibling repos (directory names under the fleet root, which `fleet_paths.fleet_root` resolves; an unknown root audits this repo alone). Without it, `plan` takes the first two repos in audit order that have anything to scan: this repo, then `project-scaffolding` if present, then the rest alphabetically.
 - `--rescan-all` — ignore skip-unchanged for the selected repos.
 
 ## Execution rules

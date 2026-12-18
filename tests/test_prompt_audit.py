@@ -22,6 +22,7 @@ import unittest
 import warnings
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SKILL_DIR = REPO_ROOT / "skills" / "prompt-audit"
@@ -377,7 +378,7 @@ class InventoryAndLintTests(unittest.TestCase):
                 (root / name / ".git").mkdir()
             (root / "linked" / ".git").write_text("gitdir: elsewhere\n", encoding="utf-8")
             (root / "plain").mkdir()
-            self.assertEqual(sorted(pa.fleet_repos(root / "home")), ["home", "repo-a"])
+            self.assertEqual(sorted(pa.fleet_repos(root / "home", root)), ["home", "repo-a"])
 
             (root / "home" / "global-instructions.md").write_text("# G\n\nKeep it small.\n", encoding="utf-8")
             (root / "home" / "skills" / "s").mkdir(parents=True)
@@ -385,10 +386,32 @@ class InventoryAndLintTests(unittest.TestCase):
             (root / "repo-a" / ".github").mkdir()
             (root / "repo-a" / ".github" / "copilot-instructions.md").write_text("x\n", encoding="utf-8")
             (root / "repo-a" / "CLAUDE.md").write_text("x\n", encoding="utf-8")
-            keys = [e.key for e in pa.inventory(pa.fleet_repos(root / "home"), AUD, "home")]
+            keys = [e.key for e in pa.inventory(pa.fleet_repos(root / "home", root), AUD, "home")]
             self.assertEqual(keys[0], "home/global-instructions.md")
             self.assertEqual(set(keys), {"home/global-instructions.md", "home/skills/s/SKILL.md",
                                          "repo-a/CLAUDE.md", "repo-a/.github/copilot-instructions.md"})
+
+    def test_the_fleet_root_comes_from_the_resolver_not_the_home_folder(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            elsewhere = root / "elsewhere"
+            for path in (root / "repos" / "repo-a", elsewhere / "home"):
+                (path / ".git").mkdir(parents=True)
+            fleet_home = root / "fleet-home"
+            fleet_home.mkdir()
+            env = {"FLEET_HOME": str(fleet_home), "FLEET_ROOT": str(root / "repos")}
+            with mock.patch.dict("os.environ", env):
+                self.assertEqual(sorted(pa.fleet_repos(elsewhere / "home")), ["home", "repo-a"])
+
+    def test_an_unknown_fleet_root_audits_the_home_repo_alone(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "home" / ".git").mkdir(parents=True)
+            (root / "repo-a" / ".git").mkdir(parents=True)
+            env = {"FLEET_HOME": str(root / "no-fleet-home"), "FLEET_ROOT": str(root / "no-such-folder")}
+            with mock.patch.dict("os.environ", env), self.assertLogs("prompt-audit", "WARNING") as logs:
+                self.assertEqual(sorted(pa.fleet_repos(root / "home")), ["home"])
+            self.assertIn("fleet root unknown", logs.output[0])
 
     def test_lint_counts_and_caps(self):
         text = "# T\n\nYou MUST run it.\nPlease double-check your work.\n```\nNEVER inside a fence\n```\n"

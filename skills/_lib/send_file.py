@@ -22,8 +22,9 @@ Needs `APP_LAUNCHER_SESSION_ID` (set in every session the launcher spawns) or, i
 present. Never send secrets, or anything bound for a forge.
 
 The launcher's webapp port is read from the file `FLEET_LITE_CONFIG` names, else from the
-`config/config.json` of an `app-launcher-lite` checkout beside this one, else the default
-port. The port may serve HTTPS (a self-signed certificate) or plain HTTP, so the scheme is
+`config/config.json` of the `app-launcher-lite` checkout that `fleet_paths.repo` resolves
+(`FLEET_ROOT`, then `~/.fleet/fleet.toml`, then the folder holding this checkout), else the
+default port. The port may serve HTTPS (a self-signed certificate) or plain HTTP, so the scheme is
 asked of the port itself with one plaintext probe; certificate checks are off only because
 the host is asserted to be loopback before anything is sent. stdlib only.
 """
@@ -43,6 +44,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
+import fleet_paths
+
 EXIT_SENT, EXIT_REFUSED, EXIT_UNAVAILABLE = 0, 1, 2
 # A file is copied into the outbox before the launcher answers.
 SEND_TIMEOUT = 30.0
@@ -55,6 +58,7 @@ SESSION_ID_ENV_VAR = "APP_LAUNCHER_SESSION_ID"
 JOB_ID_ENV_VAR = "APP_LAUNCHER_JOB_ID"
 JOB_RUN_ID_ENV_VAR = "APP_LAUNCHER_JOB_RUN_ID"
 CONFIG_ENV = "FLEET_LITE_CONFIG"
+LAUNCHER_REPO = "app-launcher-lite"
 # port-host-exempt: app-launcher-lite's shipped default; this stdlib helper cannot import its config module
 DEFAULT_WEBAPP_PORT = 8465
 LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
@@ -71,12 +75,19 @@ def _port_from_config(path: Path) -> Optional[int]:
     return port if 1 <= port <= 65535 else None
 
 
+def _launcher_config() -> Optional[Path]:
+    """The `config/config.json` of the resolved `app-launcher-lite` checkout, or None when it is unknown."""
+    launcher = fleet_paths.repo(LAUNCHER_REPO)
+    return launcher.path / "config" / "config.json" if launcher.path else None
+
+
 def launcher_base_url(env: Optional[Mapping[str, str]] = None) -> str:
     """Loopback URL of app-launcher-lite's webapp; the scheme is only a hint (`resolve_scheme`)."""
     source = os.environ if env is None else env
     override = (source.get(CONFIG_ENV) or "").strip()
-    sibling = Path(__file__).resolve().parents[2].parent / "app-launcher-lite" / "config" / "config.json"
-    port = _port_from_config(Path(override) if override else sibling) or DEFAULT_WEBAPP_PORT
+    config = Path(override) if override else _launcher_config()
+    port = _port_from_config(config) if config else None
+    port = port or DEFAULT_WEBAPP_PORT
     return f"http://127.0.0.1:{port}"
 
 

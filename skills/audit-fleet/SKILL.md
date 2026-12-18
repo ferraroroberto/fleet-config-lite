@@ -1,6 +1,6 @@
 ---
 name: audit-fleet
-description: Run the gated /codebase-audit across every sibling repo next to this one, sequentially and capped per run, collecting rule proposals (never cleanup issues) into one plan and one summary table. Meant to run monthly. E.g. "/audit-fleet", "/audit-fleet 1", "/audit-fleet C:\path\to\repos", "audit all my repos".
+description: Run the gated /codebase-audit across every sibling repo next to this one, sequentially and capped per run, collecting rule proposals (never cleanup issues) into one plan and one summary table. Meant to run monthly. E.g. "/audit-fleet", "/audit-fleet 1", "/audit-fleet <repos folder>", "audit all my repos".
 ---
 
 # audit-fleet (lite, sequential)

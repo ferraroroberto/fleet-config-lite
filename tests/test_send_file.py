@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import socket
 import sys
 import tempfile
@@ -216,6 +217,61 @@ class BaseUrlTests(unittest.TestCase):
             default = sf.launcher_base_url({sf.CONFIG_ENV: str(config)})
             self.assertEqual(default, sf.launcher_base_url({sf.CONFIG_ENV: str(Path(tmp) / "missing.json")}))
             self.assertTrue(default.startswith("http://127.0.0.1:"))
+
+
+class ResolvedLauncherTests(unittest.TestCase):
+    """The launcher config is found through `fleet_paths`, never a hard-coded sibling folder."""
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory()
+        self.addCleanup(self._td.cleanup)
+        self.tmp = Path(self._td.name)
+        self.fleet_home = self.tmp / "fleet-home"
+        self.fleet_home.mkdir()
+        # FLEET_HOME replaces ~/.fleet, so a run on a configured machine never reads the real answer.
+        patcher = mock.patch.dict("os.environ", {"FLEET_HOME": str(self.fleet_home)})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        for name in (sf.CONFIG_ENV, "FLEET_ROOT", "FLEET_CONFIG_HOME"):
+            os.environ.pop(name, None)  # patch.dict puts them back on stop
+
+    def _launcher_config(self, root: Path, port: int) -> None:
+        config = root / sf.LAUNCHER_REPO / "config"
+        config.mkdir(parents=True)
+        (config / "config.json").write_text(json.dumps({"webapp": {"port": port}}), encoding="utf-8")
+
+    def test_fleet_root_env_locates_the_launcher_config(self):
+        root = self.tmp / "repos"
+        self._launcher_config(root, 9456)
+        with mock.patch.dict("os.environ", {"FLEET_ROOT": str(root)}):
+            self.assertEqual(sf.launcher_base_url(), "http://127.0.0.1:9456")
+
+    def test_fleet_toml_locates_the_launcher_config(self):
+        root = self.tmp / "repos"
+        self._launcher_config(root, 9457)
+        toml = ['version = 1', f'fleet_root = "{root.as_posix()}"']
+        (self.fleet_home / "fleet.toml").write_text("\n".join(toml) + "\n", encoding="utf-8")
+        self.assertEqual(sf.launcher_base_url(), "http://127.0.0.1:9457")
+
+    def test_the_config_env_still_wins_over_the_resolved_launcher(self):
+        root = self.tmp / "repos"
+        self._launcher_config(root, 9456)
+        override = self.tmp / "override.json"
+        override.write_text(json.dumps({"webapp": {"port": 9500}}), encoding="utf-8")
+        with mock.patch.dict("os.environ", {"FLEET_ROOT": str(root)}):
+            self.assertEqual(sf.launcher_base_url({sf.CONFIG_ENV: str(override)}), "http://127.0.0.1:9500")
+
+    def test_unusable_fleet_root_falls_back_to_the_default_port(self):
+        with mock.patch.dict("os.environ", {"FLEET_ROOT": str(self.tmp / "no-such-folder")}):
+            self.assertIsNone(sf._launcher_config())
+            self.assertEqual(sf.launcher_base_url(), f"http://127.0.0.1:{sf.DEFAULT_WEBAPP_PORT}")
+
+    def test_a_fleet_root_without_the_launcher_falls_back_to_the_default_port(self):
+        root = self.tmp / "repos"
+        root.mkdir()
+        with mock.patch.dict("os.environ", {"FLEET_ROOT": str(root)}):
+            self.assertIsNone(sf._launcher_config())
+            self.assertEqual(sf.launcher_base_url(), f"http://127.0.0.1:{sf.DEFAULT_WEBAPP_PORT}")
 
 
 if __name__ == "__main__":

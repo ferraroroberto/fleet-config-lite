@@ -51,6 +51,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "_lib"))
+import fleet_paths  # noqa: E402
 from audit_lint import (
     NEUTRAL,
     clean,
@@ -191,14 +192,23 @@ def diff_source(cfg: dict, data: Optional[bytes], final_url: Optional[str] = Non
 
 # ---- fleet + inventory ----------------------------------------------------------
 
-def fleet_repos(home: Path) -> Dict[str, Path]:
-    """Git repos beside the home checkout. Worktrees (`*-wt-*`, or a `.git` file) are excluded."""
+def fleet_repos(home: Path, root: Optional[Path] = None) -> Dict[str, Path]:
+    """Git repos under the fleet root (`root`, else `fleet_paths.fleet_root`), plus `home`.
+
+    Worktrees (`*-wt-*`, or a `.git` file) are excluded. An unknown fleet root audits the home repo alone.
+    """
     out: Dict[str, Path] = {}
-    try:
-        children = sorted(home.parent.iterdir())
-    except OSError as exc:
-        log.warning("cannot list %s: %s", home.parent, exc)
-        children = []
+    if root is None:
+        resolved = fleet_paths.fleet_root()
+        if resolved.path is None:
+            log.warning("fleet root unknown, auditing only %s: %s", home.name, resolved.reason)
+        root = resolved.path
+    children: List[Path] = []
+    if root is not None:
+        try:
+            children = sorted(root.iterdir())
+        except OSError as exc:
+            log.warning("cannot list %s: %s", root, exc)
     for d in children:
         try:
             if d.is_dir() and not _WORKTREE.search(d.name) and (d / ".git").is_dir():
@@ -660,7 +670,7 @@ def cmd_plan(home: Path, cfg: dict, requested: Optional[List[str]], rescan_all: 
     repos = fleet_repos(home)
     unknown = sorted(set(requested or []) - set(repos))
     if unknown:
-        log.error("not a fleet repo beside %s: %s", home, ", ".join(unknown))
+        log.error("not a repo under the fleet root: %s", ", ".join(unknown))
         return 2
     entries = inventory(repos, audiences, home.name)
     rubric = rules_rubric()

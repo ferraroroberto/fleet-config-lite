@@ -12,14 +12,19 @@
 # 3. This checkout's .venv (stdlib only; the audit and learning-log helpers run
 #    through .venv\Scripts\python.exe), with its pip raised to the floor set below,
 #    unless -SkipVenv.
-# 4. A short checklist (Copilot CLI, glab, the venv) unless -SkipChecklist.
+# 4. This machine's fleet paths answer in %USERPROFILE%\.fleet (redirected by FLEET_HOME): fleet.toml
+#    with config_kind = "fleet-config-lite", and junctions config\ (this checkout), venv\ (its .venv)
+#    and root\ (the folder holding the repos: this checkout's parent unless -FleetRoot names one).
+#    Written only when that folder is free or already this checkout's; when another config tree
+#    owns it (the full fleet-config, or another clone of this repo) it is left untouched and reported.
+# 5. A short checklist (Copilot CLI, glab, the venv) unless -SkipChecklist.
 # It also warns about what an older install of this repo left behind: hook configs and
 # skill links that app-launcher-lite's copilot\install.ps1 -Migrate removes.
 #
 # Shared machine: when ~/.copilot/skills or ~/.agents/skills is a link into
 # another tree, this PC also runs the full fleet. Then nothing is written that
-# would change other sessions: the skills and the instructions link are skipped
-# with a message.
+# would change other sessions: the skills, the instructions link and the fleet
+# paths answer are skipped with a message.
 # Any user-scope target that is itself a link into another tree (the Copilot
 # home, the skills folder) is never written through: it is skipped with a message.
 #
@@ -30,16 +35,22 @@
 
 param(
     [switch]$SkipVenv,
-    [switch]$SkipChecklist
+    [switch]$SkipChecklist,
+    [string]$FleetRoot
 )
 
 $ErrorActionPreference = 'Stop'
+
+if ($FleetRoot -and -not (Test-Path -LiteralPath $FleetRoot -PathType Container)) {
+    Write-Error "-FleetRoot is not an existing folder: $FleetRoot"
+}
 
 $repo = $PSScriptRoot
 $copilotHome = if ($env:COPILOT_HOME) { $env:COPILOT_HOME } else { Join-Path $env:USERPROFILE '.copilot' }
 $hooksDir = Join-Path $copilotHome 'hooks'
 $skillsDir = Join-Path $copilotHome 'skills'
 $agentsSkillsDir = Join-Path (Join-Path $env:USERPROFILE '.agents') 'skills'
+$fleetHome = if ($env:FLEET_HOME) { $env:FLEET_HOME } else { Join-Path $env:USERPROFILE '.fleet' }
 
 # The link target when $path is a reparse point that does not point into this
 # checkout, else $null: writing through it would land in another tree.
@@ -50,6 +61,84 @@ function Get-ForeignLink([string]$path) {
     if ($target -and $target.StartsWith($repo, [StringComparison]::OrdinalIgnoreCase)) { return $null }
     if (-not $target) { return '(unresolved link)' }
     return $target
+}
+
+function Test-SamePath([string]$a, [string]$b) {
+    $left = $a.Replace('/', '\').TrimEnd('\')
+    $right = $b.Replace('/', '\').TrimEnd('\')
+    return [string]::Equals($left, $right, [StringComparison]::OrdinalIgnoreCase)
+}
+
+# A TOML basic string: backslashes and quotes escaped, so a Windows path round-trips.
+function ConvertTo-TomlString([string]$text) {
+    return '"' + $text.Replace('\', '\\').Replace('"', '\"') + '"'
+}
+
+# The value of a top-level string key in fleet.toml text, or $null when the key is absent.
+function Get-TomlStringValue([string]$text, [string]$key) {
+    $match = [regex]::Match($text, '(?m)^\s*' + [regex]::Escape($key) + '\s*=\s*"((?:[^"\\]|\\.)*)"')
+    if (-not $match.Success) { return $null }
+    return ($match.Groups[1].Value -replace '\\(.)', '$1')
+}
+
+# Whether this install may write the fleet home: @{ Write = $true/$false; Why = '...' }.
+# Ownership needs a positive signal: the recorded config_home is this checkout, or is another clone
+# of this repo (same config_kind) that no longer exists on disk (this one moved). Anything else
+# that is already there belongs to another config tree, or cannot be told apart from one.
+function Get-FleetHomeVerdict {
+    $item = Get-Item -LiteralPath $fleetHome -Force -ErrorAction SilentlyContinue
+    if (-not $item) { return @{ Write = $true; Why = '' } }
+    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        return @{ Write = $false; Why = "is a link into another tree ($([string]($item.Target | Select-Object -First 1)))" }
+    }
+    if (-not $item.PSIsContainer) { return @{ Write = $false; Why = 'is a file, not a folder' } }
+    $tomlPath = Join-Path $fleetHome 'fleet.toml'
+    if (-not (Test-Path -LiteralPath $tomlPath -PathType Leaf)) {
+        if (@(Get-ChildItem -LiteralPath $fleetHome -Force -ErrorAction SilentlyContinue).Count -eq 0) {
+            return @{ Write = $true; Why = '' }
+        }
+        return @{ Write = $false; Why = 'holds files but no fleet.toml, so its owner is not confirmed' }
+    }
+    try { $text = [System.IO.File]::ReadAllText($tomlPath) }
+    catch { return @{ Write = $false; Why = "has a fleet.toml that cannot be read ($($_.Exception.Message))" } }
+    $recorded = Get-TomlStringValue $text 'config_home'
+    $kind = Get-TomlStringValue $text 'config_kind'
+    if (-not $recorded) { return @{ Write = $false; Why = 'has a fleet.toml with no config_home, so its owner is not confirmed' } }
+    if (Test-SamePath $recorded $repo) { return @{ Write = $true; Why = '' } }
+    if ($kind -eq 'fleet-config-lite' -and -not (Test-Path -LiteralPath $recorded -PathType Container)) {
+        return @{ Write = $true; Why = "taking over from a moved checkout ($recorded)" }
+    }
+    $label = if ($kind) { $kind } else { 'unknown kind' }
+    return @{ Write = $false; Why = "is owned by another config tree ($label -> $recorded)" }
+}
+
+# One junction of the fleet home, replaced only when it is a junction already; a real folder or
+# file under that name is never touched.
+function Set-FleetLink([string]$name, [string]$target, [string]$hint) {
+    $link = Join-Path $fleetHome $name
+    if (-not (Test-Path -LiteralPath $target -PathType Container)) {
+        Write-Host "[missing] fleet link $name not made, its target does not exist -> $target ($hint)"
+        return
+    }
+    $existing = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
+    if ($existing) {
+        if ($existing.LinkType -ne 'Junction') {
+            Write-Host "[skip] fleet link $name exists and is not a junction, left alone -> $link"
+            return
+        }
+        if (Test-SamePath ([string]($existing.Target | Select-Object -First 1)) $target) {
+            Write-Host "[ok] fleet link $name already points here -> $link"
+            return
+        }
+        # Delete the link only; Remove-Item -Recurse on a junction can walk into its target.
+        $existing.Delete()
+    }
+    try {
+        New-Item -ItemType Junction -Path $link -Target $target | Out-Null
+        Write-Host "[ok] fleet link $name -> $link"
+    } catch {
+        Write-Host "[missing] fleet link $name could not be made -> $link ($($_.Exception.Message))"
+    }
 }
 
 $copilotHomeLink = Get-ForeignLink $copilotHome
@@ -232,6 +321,40 @@ if (-not $SkipVenv -and (Test-Path $venvPython)) {
     $ErrorActionPreference = 'Stop'
     if ($pipExit -eq 0) { Write-Host "[ok] venv pip is $pipFloor or newer" }
     else { Write-Host "[missing] venv pip $pipFloor or newer: check the network, then re-run install.ps1" }
+}
+
+# --- fleet paths: the one answer to where the config repo, its python and the repos' folder are on
+# --- this machine, for fleet code and agent text to read instead of a spelled-out path. Written after
+# --- the venv step so the venv link has a target. Skipped on a shared machine: the full fleet-config
+# --- owns the answer there, and writing it would change what every other session resolves.
+if ($shared) {
+    Write-Host "[skip] fleet paths not written on a shared machine -> $fleetHome"
+} else {
+    $verdict = Get-FleetHomeVerdict
+    if (-not $verdict.Write) {
+        Write-Host "[skip] fleet paths left untouched, $fleetHome $($verdict.Why)"
+    } else {
+        if ($verdict.Why) { Write-Host "[note] fleet paths $($verdict.Why)" }
+        $fleetRootPath = if ($FleetRoot) { (Resolve-Path -LiteralPath $FleetRoot).Path } else { Split-Path -Parent $repo }
+        New-Item -ItemType Directory -Force -Path $fleetHome | Out-Null
+        $writtenAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", [Globalization.CultureInfo]::InvariantCulture)
+        $fleetToml = @(
+            '# Written by fleet-config-lite install.ps1; re-run it after moving the checkout.',
+            'version = 1',
+            'config_kind = "fleet-config-lite"',
+            ('config_home = ' + (ConvertTo-TomlString $repo)),
+            ('fleet_root = ' + (ConvertTo-TomlString $fleetRootPath)),
+            'written_by = "fleet-config-lite install.ps1"',
+            ('written_at = ' + (ConvertTo-TomlString $writtenAt))
+        ) -join "`n"
+        $tomlPath = Join-Path $fleetHome 'fleet.toml'
+        # WriteAllText writes BOM-less UTF-8, which every reader of the file accepts.
+        [System.IO.File]::WriteAllText($tomlPath, $fleetToml + "`n")
+        Write-Host "[ok] fleet paths written (fleet-config-lite) -> $tomlPath"
+        Set-FleetLink 'config' $repo 'this checkout'
+        Set-FleetLink 'venv' (Join-Path $repo '.venv') 're-run without -SkipVenv'
+        Set-FleetLink 'root' $fleetRootPath 'pass -FleetRoot <folder holding the repos>'
+    }
 }
 
 # --- checklist: every line is ok or missing, never assumed. Git access to GitLab, the

@@ -4,7 +4,7 @@ Where code goes in this repo. The Copilot hooks, the chief and the lane skills l
 
 ```
 .fleet.toml                      architecture-map card, [vendored] table, ratchet config
-install.ps1                      idempotent installer into ~/.copilot/
+install.ps1                      idempotent installer into ~/.copilot/ and ~/.fleet/
 global-instructions.md           agent-agnostic global instructions the installer links
 README.md                        index: install, run, gate, one line per feature
 skills/<name>/SKILL.md           one folder per skill; its helpers sit beside it

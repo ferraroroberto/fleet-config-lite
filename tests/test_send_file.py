@@ -33,8 +33,9 @@ SID = "0123456789abcdef0123456789abcdef"
 class FakeLauncher:
     """A loopback launcher whose reply to every POST is set per test."""
 
-    def __init__(self, status: int = 200, payload: Any = None, delay: float = 0.0, raw: Optional[bytes] = None):
-        self.status, self.payload, self.delay, self.raw = status, payload, delay, raw
+    def __init__(self, status: int = 200, payload: Any = None, delay: float = 0.0, raw: Optional[bytes] = None,
+                 location: Optional[str] = None):
+        self.status, self.payload, self.delay, self.raw, self.location = status, payload, delay, raw, location
         self.requests: List[Tuple[str, Dict[str, Any]]] = []
         outer = self
 
@@ -51,6 +52,8 @@ class FakeLauncher:
                 try:
                     self.send_response(outer.status)
                     self.send_header("Content-Type", "application/json")
+                    if outer.location:
+                        self.send_header("Location", outer.location)
                     self.send_header("Content-Length", str(len(body)))
                     self.end_headers()
                     self.wfile.write(body)
@@ -163,6 +166,19 @@ class SendOutcomeTests(unittest.TestCase):
         code, line = sf.send("x.png", env=self.env, base_url="http://192.0.2.1:8465")
         self.assertEqual(code, sf.EXIT_UNAVAILABLE)
         self.assertTrue(line.startswith("UNAVAILABLE=bad-base-url"))
+
+
+    def test_a_redirect_is_never_followed(self):
+        with FakeLauncher(200, accepted()) as elsewhere, FakeLauncher(302, {}, location=elsewhere.url + "/x") as launcher:
+            code, line = self.send(launcher)
+        self.assertEqual((code, line), (sf.EXIT_UNAVAILABLE, "UNAVAILABLE=unexpected-http-302"))
+        self.assertEqual(elsewhere.requests, [])
+
+    def test_the_post_itself_refuses_a_non_loopback_url(self):
+        with mock.patch.object(sf.urllib.request.OpenerDirector, "open") as opened:
+            with self.assertRaises(ValueError):
+                sf._post("http://192.0.2.1:8465/x", {}, 1.0)
+        opened.assert_not_called()
 
 
 class MainTests(unittest.TestCase):

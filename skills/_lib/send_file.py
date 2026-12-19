@@ -171,8 +171,21 @@ def classify_success(reply: Any) -> Tuple[int, str]:
     return EXIT_UNAVAILABLE, "UNAVAILABLE=unexpected-reply (the launcher answered without a stored entry)"
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuses every redirect, so the launcher cannot hand this request on to another host."""
+
+    def redirect_request(self, *_args: Any, **_kwargs: Any) -> None:
+        return None
+
+
+def _url_host(url: str) -> str:
+    return (urllib.parse.urlsplit(url).hostname or "").lower()
+
+
 def _post(url: str, body: Dict[str, Any], timeout: float) -> Any:
-    request = urllib.request.Request(  # noqa: S310 -- loopback asserted by the caller
+    if _url_host(url) not in LOOPBACK_HOSTS:
+        raise ValueError(f"refusing a non-loopback launcher host {_url_host(url)!r}")
+    request = urllib.request.Request(  # noqa: S310 -- host checked as loopback above
         url, data=json.dumps(body).encode("utf-8"), method="POST", headers={"Content-Type": "application/json"},
     )
     context = None
@@ -180,7 +193,9 @@ def _post(url: str, body: Dict[str, Any], timeout: float) -> Any:
         context = ssl.create_default_context()
         context.check_hostname = False
         context.verify_mode = ssl.CERT_NONE
-    with urllib.request.urlopen(request, timeout=timeout, context=context) as resp:  # noqa: S310 -- loopback asserted by the caller
+    opener = urllib.request.build_opener(_NoRedirect, urllib.request.HTTPSHandler(context=context))
+    # The host is checked as loopback above and redirects are refused, so this reaches only the launcher on this PC.
+    with opener.open(request, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
@@ -212,7 +227,7 @@ def send(
             f"UNAVAILABLE=no-launcher-session (neither {SESSION_ID_ENV_VAR} nor a Job run identity is set)"
         )
     base = base_url or launcher_base_url(source)
-    host = (urllib.parse.urlsplit(base).hostname or "").lower()
+    host = _url_host(base)
     if host not in LOOPBACK_HOSTS:
         return EXIT_UNAVAILABLE, f"UNAVAILABLE=bad-base-url (refusing a non-loopback launcher host {host!r})"
     body: Dict[str, Any] = {"path": os.path.abspath(path)}

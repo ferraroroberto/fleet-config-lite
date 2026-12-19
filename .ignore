@@ -45,4 +45,5 @@
 /scripts/structure_band.py
 /scripts/structure_layout.py
 /scripts/structure_ratchet.py
+/skills/_lib/fleet_paths.py
 # END vendored-copies

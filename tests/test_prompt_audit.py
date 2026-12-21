@@ -485,7 +485,9 @@ class ContractTests(unittest.TestCase):
     FILE_CONVENTIONS = re.compile(r"global-CLAUDE\.md|CLAUDE\.md|\.claude/|\.claude\b|claude-md|copilot-instructions\.md")
 
     def test_rule_set_and_sources_are_present_and_parse(self):
-        self.assertEqual(list(RULES), [f"R-{n:02d}" for n in range(1, 49)])
+        # A retired number is never reused, so the gaps are listed here and nothing else may be missing.
+        retired = {"R-29", "R-32", "R-33"}
+        self.assertEqual(list(RULES), [r for r in (f"R-{n:02d}" for n in range(1, 49)) if r not in retired])
         # Build both variants from LF-normalised bytes: an autocrlf=true checkout already has CRLF on disk.
         lf = pa.RULES_MD.read_bytes().replace(b"\r\n", b"\n")
         self.assertEqual(pa.rules_rubric(lf.replace(b"\n", b"\r\n")), pa.rules_rubric(lf))

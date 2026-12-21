@@ -16,8 +16,12 @@ import tomllib
 import unittest
 from pathlib import Path
 
+import fleet_ratchets
+
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = REPO_ROOT / "scripts" / "structure_ratchet.py"
+SCRIPT = _RATCHETS / "structure_ratchet.py"
 
 # One `ast` parse per Python file plus a `git ls-files`; the bound only turns a
 # hung child into NOT CONFIRMED.
@@ -73,14 +77,11 @@ class ExitMapping(unittest.TestCase):
 
 
 class Declaration(unittest.TestCase):
-    def test_ratchet_is_declared_and_its_script_is_vendored(self) -> None:
+    def test_ratchet_is_declared(self) -> None:
         fleet = tomllib.loads((REPO_ROOT / ".fleet.toml").read_text(encoding="utf-8"))
         self.assertIs(fleet["structure_ratchet"]["enabled"], True)
         self.assertTrue((REPO_ROOT / fleet["structure_ratchet"]["baseline"]).is_file())
         self.assertEqual(fleet["shape"], "skills-governance")
-        entry = fleet["vendored"]["structure_ratchet"]
-        self.assertEqual(entry["dest"], "scripts/structure_ratchet.py")
-        self.assertTrue((REPO_ROOT / entry["dest"]).is_file())
 
 
 class RealRepoRatchet(unittest.TestCase):

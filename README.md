@@ -19,7 +19,7 @@ The Copilot hooks (session state, chief inbox, chief guard), the lite fleet chie
 | `skills/_lib/` | The helpers those skills share: `issue_host.py` (remote-URL parser, managed-issue marker, gh/glab issue argv), `git_run.py` (the one `git` spawn), `no_window.py`, and `runtime_files.py` with its `fleet_core/` guarded writer |
 | `skills/_lib/send_file.py` | Sends a file to the owner's chat view from any session opened in app-launcher-lite (the launcher's port comes from the `app-launcher-lite` checkout `fleet_paths` resolves, `FLEET_LITE_CONFIG` overriding): one `SENT=` / `REFUSED=` / `UNAVAILABLE=` line (exit 0 / 1 / 2); `global-instructions.md` tells every session how to call it |
 | `global-instructions.md` | Canonical, agent-agnostic global instructions; `install.ps1` links it to `~/.copilot/copilot-instructions.md` (see "The global instructions file" below) |
-| `scripts/*_ratchet.py`, `.ratchets/<name>.json` | Fifteen vendored baseline-and-ratchet quality gates (static, structure, instruction, doc-refs, dead-code, conventions, docs, comment, runtime write, request budget, port host, clean tree, glossary, personal data, start here), test-time only — see "The ratchets" below |
+| `.ratchets/<name>.json` | Fifteen baseline-and-ratchet quality gates from the pinned `fleet-ratchets` package (static, structure, instruction, doc-refs, dead-code, conventions, docs, comment, runtime write, request budget, port host, clean tree, glossary, personal data, start here), test-time only — see "The ratchets" below |
 | `install.ps1` | Links the instructions file and the skills above into `%USERPROFILE%\.copilot\` (idempotent) |
 | `docs/start-here.md`, `docs/quick-reference.md` | The fleet's two guide pages: install in numbered steps with a check each, and processes, state and the restart matrix |
 
@@ -122,11 +122,11 @@ The personal-data ratchet also needs a term list on the machine that runs the te
 
 ### Naming
 
-Before naming anything, read the fleet glossary (`docs/fleet-glossary.md`) and this repo's `GLOSSARY.md`. The glossary ratchet (`scripts/glossary_ratchet.py`) in the test run fails a new use of a word either lists under _Avoid_.
+Before naming anything, read the fleet glossary (`docs/fleet-glossary.md`) and this repo's `GLOSSARY.md`. The glossary ratchet (`fleet_ratchets.glossary_ratchet`) in the test run fails a new use of a word either lists under _Avoid_.
 
 ### The ratchets
 
-Fifteen vendored baseline-and-ratchet quality gates run inside `python -m unittest discover -s tests` — each wraps a `project-scaffolding` script byte-for-byte, declared in `.fleet.toml`'s `[vendored]` table and configured by its own table there. All fifteen share the same mechanics: existing debt sits in a committed baseline (`.ratchets/<name>.json`), baselined and never excluded, so nothing may grow past its baselined count; shrink a baseline with `--update-baseline`, grow one only with the explicit `--allow-additions` flag (which shows in review); and exit 3 — the detector could not run — always fails the test as **NOT CONFIRMED**, never folded into a pass. The glossary baseline holds existing hits; every other baseline is empty. Two need more than stdlib and this checkout: the static ratchet's tools, and the personal-data ratchet's machine-local term list.
+Fifteen baseline-and-ratchet quality gates run inside `python -m unittest discover -s tests` — each runs a module of the pinned `fleet-ratchets` package (`requirements-dev.txt`), with its table in `.fleet.toml` and configured by its own table there. All fifteen share the same mechanics: existing debt sits in a committed baseline (`.ratchets/<name>.json`), baselined and never excluded, so nothing may grow past its baselined count; shrink a baseline with `--update-baseline`, grow one only with the explicit `--allow-additions` flag (which shows in review); and exit 3 — the detector could not run — always fails the test as **NOT CONFIRMED**, never folded into a pass. The glossary baseline holds existing hits; every other baseline is empty. Two need more than stdlib and this checkout: the static ratchet's tools, and the personal-data ratchet's machine-local term list.
 
 | Ratchet | Fails on | Config table |
 |---|---|---|

@@ -1,6 +1,6 @@
 # Layout
 
-Where code goes in this repo. The Copilot hooks, the chief and the lane skills live in app-launcher-lite's `copilot/` folder, not here. The shape is `skills-governance` (declared in `.fleet.toml`); `scripts/structure_ratchet.py` holds the root folders to it and holds file size (1,000 lines), function length (100 lines) and directory width (40 modules) to the baseline in `.ratchets/structure.json`. The baseline is empty; a file nearing a limit splits into a sibling module instead of growing.
+Where code goes in this repo. The Copilot hooks, the chief and the lane skills live in app-launcher-lite's `copilot/` folder, not here. The shape is `skills-governance` (declared in `.fleet.toml`); `fleet_ratchets.structure_ratchet` holds the root folders to it and holds file size (1,000 lines), function length (100 lines) and directory width (40 modules) to the baseline in `.ratchets/structure.json`. The baseline is empty; a file nearing a limit splits into a sibling module instead of growing.
 
 ```
 .fleet.toml                      architecture-map card, [vendored] table, ratchet config
@@ -8,7 +8,7 @@ install.ps1                      idempotent installer into ~/.copilot/ and ~/.fl
 global-instructions.md           agent-agnostic global instructions the installer links
 README.md                        index: install, run, gate, one line per feature
 skills/<name>/SKILL.md           one folder per skill; its helpers sit beside it
-scripts/                         vendored scaffold ratchets and helpers, plus the static gate wrapper
+scripts/                         helpers, plus the static gate wrapper
 .ratchets/<name>.json            one committed baseline per ratchet
 tests/                           stdlib unittest, one file per module under test
 docs/start-here.md               install and verify, step by step

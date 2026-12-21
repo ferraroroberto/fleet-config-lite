@@ -12,9 +12,12 @@ from __future__ import annotations
 import tomllib
 import unittest
 
+import fleet_ratchets
 from test_structure_ratchet import REPO_ROOT, assert_ratchet_passes
 
-SCRIPT = REPO_ROOT / "scripts" / "security_ratchet.py"
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
+SCRIPT = _RATCHETS / "security_ratchet.py"
 DEFAULT_BASELINE = ".ratchets/security.json"
 # Semgrep and pip-audit take a minute or two and need the network; the bound only turns a
 # hung scanner into NOT CONFIRMED.
@@ -22,14 +25,11 @@ RUN_TIMEOUT_S = 900
 
 
 class Declaration(unittest.TestCase):
-    def test_ratchet_is_declared_and_its_files_are_vendored(self) -> None:
+    def test_ratchet_is_declared(self) -> None:
         fleet = tomllib.loads((REPO_ROOT / ".fleet.toml").read_text(encoding="utf-8"))
         table = fleet["security_ratchet"]
         self.assertIs(table["enabled"], True)
         self.assertTrue((REPO_ROOT / table.get("baseline", DEFAULT_BASELINE)).is_file())
-        for name in ("security_ratchet", "security_rules", "ratchet_baseline"):
-            entry = fleet["vendored"][name]
-            self.assertTrue((REPO_ROOT / entry["dest"]).is_file(), entry["dest"])
 
 
 class RealRepoRatchet(unittest.TestCase):

@@ -94,8 +94,8 @@ It is a deliberate, narrow exception to this repo's "no LLM calls" principle, th
 
 | File | Source | Commit | sha256 |
 |---|---|---|---|
-| `skills/prompt-audit/rules.md` | `fleet-config` `.claude/skills/prompt-audit/rules.md` | `72f1d94` | `c689a717e4ba52510fac9984bce377fd6684d4bde3c82d6e6da8bc3f88b7ed09` |
-| `skills/prompt-audit/sources.toml` | `fleet-config` `.claude/skills/prompt-audit/sources.toml` | `72f1d94` | `94a3766932bf09dfd36c4556d52adcd5296b61c278ca3ce8bcfc2e4ac50d470f` |
+| `skills/prompt-audit/rules.md` | `fleet-config` `.claude/skills/prompt-audit/rules.md` | `2f92d02` | `87085020c35a6835fe4474649cc5f4085b0575c19592886553750c50f1026620` |
+| `skills/prompt-audit/sources.toml` | `fleet-config` `.claude/skills/prompt-audit/sources.toml` | `2f92d02` | `50bee4a6f18616a449c710fd3b2c62f5d4a2547da7de1336eb61b81b9f33fa88` |
 
 The hashes are of the committed (LF) bytes; a checkout with `core.autocrlf=true` shows CRLF on disk, which `audit.py` normalises before hashing the rubric. The source moves on its own schedule, so where a `fleet-config` checkout sits beside this one the test run reports a differing copy as a `VendoredBehind` warning and does not fail; without that checkout the comparison is skipped. A rule this port cannot measure (an eval rule: lite runs no evals) is listed as unmeasured by `plan` and in the digest. `audit.py` and its siblings are a near-duplicate of the private helper, not a copy; it shares its remote-URL, marker and gh/glab issue helpers with the other audit skills through `skills/_lib/issue_host.py`, and spawns `git` through `skills/_lib/git_run.py`.
 

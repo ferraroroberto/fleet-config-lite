@@ -10,52 +10,22 @@ shape        = "skills-governance"
 
 [vendored]
 webhook_replay = { src = "src/webhook_replay.py", sha = "d62181f28cf36ca676f8a3b424271c5c3a728487", dest = "src/webhook_replay.py" }
-security_contract_template = { src = "tests/security/test_security_contract.py.template", sha = "ed092e26e7588cd77ae80a376ab73d7d0eb663cf", dest = "tests/security/test_security_contract.py.template" }
-security_contract = { src = "tests/security/_security_contract.py", sha = "d62181f28cf36ca676f8a3b424271c5c3a728487", dest = "tests/security/_security_contract.py" }
 safe_outbound = { src = "src/safe_outbound.py", sha = "d62181f28cf36ca676f8a3b424271c5c3a728487", dest = "src/safe_outbound.py" }
-security_ratchet = { src = "scripts/ratchets/security_ratchet.py", sha = "ed092e26e7588cd77ae80a376ab73d7d0eb663cf", dest = "scripts/security_ratchet.py" }
-security_rules = { src = "scripts/ratchets/security_rules.yaml", sha = "2283942d72dab46a26c91cca72d50b053d4e1c19", dest = "scripts/security_rules.yaml" }
 security_ratchet_doc = { src = "docs/security-ratchet.md", sha = "ed092e26e7588cd77ae80a376ab73d7d0eb663cf", dest = "docs/security-ratchet.md" }
-start_here_ratchet = { src = "scripts/ratchets/start_here_ratchet.py", sha = "adbee1bb5cb91ec62955d6aa37a9fce6c3636b32", dest = "scripts/start_here_ratchet.py" }
 run_ratchets = { src = "scripts/ratchets/run_ratchets.py", sha = "adbee1bb5cb91ec62955d6aa37a9fce6c3636b32", dest = "scripts/run_ratchets.py" }
 start_here_ratchet_doc = { src = "docs/start-here-ratchet.md", sha = "adbee1bb5cb91ec62955d6aa37a9fce6c3636b32", dest = "docs/start-here-ratchet.md" }
-port_host_ratchet = { src = "scripts/ratchets/port_host_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/port_host_ratchet.py" }
-ratchet_baseline = { src = "scripts/ratchets/ratchet_baseline.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/ratchet_baseline.py" }
-personal_data_ratchet = { src = "scripts/ratchets/personal_data_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/personal_data_ratchet.py" }
-clean_tree_ratchet = { src = "scripts/ratchets/clean_tree_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/clean_tree_ratchet.py" }
-static_ratchet = { src = "scripts/ratchets/static_ratchet.py", sha = "6573b1b06ac219ba66ced2717c878cf1c342cbb3", dest = "scripts/static_ratchet.py" }
-structure_ratchet = { src = "scripts/ratchets/structure_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/structure_ratchet.py" }
-structure_layout = { src = "scripts/ratchets/structure_layout.py", sha = "d62181f28cf36ca676f8a3b424271c5c3a728487", dest = "scripts/structure_layout.py" }
-structure_band = { src = "scripts/ratchets/structure_band.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/structure_band.py" }
-instruction_ratchet = { src = "scripts/ratchets/instruction_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/instruction_ratchet.py" }
-doc_refs_ratchet = { src = "scripts/ratchets/doc_refs_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/doc_refs_ratchet.py" }
-doc_refs_trees = { src = "scripts/doc_refs/doc_refs_trees.py", sha = "480893038d0adb33031aa7cb388617cce0f39ea7", dest = "scripts/doc_refs/doc_refs_trees.py" }
-dead_code_ratchet = { src = "scripts/ratchets/dead_code_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/dead_code_ratchet.py" }
-conventions_ratchet = { src = "scripts/ratchets/conventions_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/conventions_ratchet.py" }
-runtime_write_ratchet = { src = "scripts/ratchets/runtime_write_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/runtime_write_ratchet.py" }
-runtime_write_resolve = { src = "scripts/runtime_write_resolve.py", sha = "ce64203b017ba636c82737ee7f768c9ef6f422cd", dest = "scripts/runtime_write_resolve.py" }
-docs_ratchet = { src = "scripts/ratchets/docs_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/docs_ratchet.py" }
-comment_ratchet = { src = "scripts/ratchets/comment_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/comment_ratchet.py" }
 
 # [static_ratchet] -- the scaffold's baseline-and-ratchet static analysis. The unit
 # run (python -m unittest discover -s tests) includes tests/test_static_ratchet.py,
-# which runs scripts/static_ratchet_gate.py, which wraps scripts/static_ratchet.py:
+# which runs scripts/static_ratchet_gate.py, which wraps fleet_ratchets.static_ratchet:
 # it fails on a duplicate block (jscpd via npx, Python and JS) or an unused
 # import/variable (ruff F401,F841) or a curated ruff bug/security finding (B and S
 # codes, S113 included) that is not in .ratchets/static.json.
 # Needs Node and ruff on the interpreter that runs the tests; a detector that cannot
 # run exits 3, which fails the run as NOT CONFIRMED. Procedure + limits:
 # project-scaffolding docs/static-ratchet.md.
-conventions_readers = { src = "scripts/conventions_readers.py", sha = "6484c6aeb78e44610636af1662d9ce78969ca8bd", dest = "scripts/conventions_readers.py" }
-conventions_state = { src = "scripts/conventions_state.py", sha = "4d0b0ff30e23eb95c73c4b0b1517ec6a43d3a836", dest = "scripts/conventions_state.py" }
-instruction_frontmatter = { src = "scripts/instruction_frontmatter.py", sha = "fe8cc1bdbd038ed65947186248df13072eceb25a", dest = "scripts/instruction_frontmatter.py" }
-instruction_repeats = { src = "scripts/ratchets/instruction_repeats.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/instruction_repeats.py" }
-request_budget_ratchet = { src = "scripts/ratchets/request_budget_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/request_budget_ratchet.py" }
-request_budget_scan = { src = "scripts/request_budget_scan.py", sha = "5ba99b0a04b1b5d7b3689f8f7a59bd3fe625a9bc", dest = "scripts/request_budget_scan.py" }
 fleet_glossary = { src = "docs/fleet-glossary.md", sha = "c1db5cbeafae0131e5fd1b8cc5288eaaf8f7af4a", dest = "docs/fleet-glossary.md" }
 fleet_paths = { src = "src/fleet_paths.py", sha = "eabcdd8a39162786466f16865395142a432572dc", dest = "skills/_lib/fleet_paths.py" }
-glossary_ratchet = { src = "scripts/ratchets/glossary_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/glossary_ratchet.py" }
-conventions_hub = { src = "scripts/ratchets/conventions_hub.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/conventions_hub.py" }
 clean_tree_ratchet_doc = { src = "docs/clean-tree-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/clean-tree-ratchet.md" }
 comment_ratchet_doc = { src = "docs/comment-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/comment-ratchet.md" }
 conventions_ratchet_doc = { src = "docs/conventions-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/conventions-ratchet.md" }
@@ -77,7 +47,7 @@ baseline = ".ratchets/static.json"
 
 # [structure_ratchet] -- the scaffold's baseline-and-ratchet layout stage. The unit
 # run (python -m unittest discover -s tests) includes tests/test_structure_ratchet.py,
-# which runs scripts/structure_ratchet.py: it fails when a new file passes 1,000
+# which runs fleet_ratchets.structure_ratchet: it fails when a new file passes 1,000
 # lines, a new function 100 lines or a flat directory 40 modules, when a baselined
 # offender grows past its size in .ratchets/structure.json, and when the root
 # folders do not match `shape` plus `extra_roots`. Existing offenders are baselined at
@@ -90,7 +60,7 @@ baseline = ".ratchets/structure.json"
 
 # [instruction_ratchet] -- the scaffold's baseline-and-ratchet lint over instruction
 # files. The unit run (python -m unittest discover -s tests) includes
-# tests/test_instruction_ratchet.py, which runs scripts/instruction_ratchet.py: it fails
+# tests/test_instruction_ratchet.py, which runs fleet_ratchets.instruction_ratchet: it fails
 # when a SKILL.md (or a doc one links) gains a hit on a deterministic prompt-audit rule,
 # or passes a size cap, beyond .ratchets/instruction.json. This repo keeps its
 # skills under skills/ and has no CLAUDE.md or AGENTS.md. Existing hits are baselined at
@@ -109,7 +79,7 @@ repeated_text_words = 12
 
 # [doc_refs_ratchet] -- the scaffold's baseline-and-ratchet lint over documentation
 # references. The unit run (python -m unittest discover -s tests) includes
-# tests/test_doc_refs_ratchet.py, which runs scripts/doc_refs_ratchet.py: it fails when
+# tests/test_doc_refs_ratchet.py, which runs fleet_ratchets.doc_refs_ratchet: it fails when
 # README.md or docs/**/*.md names a repo path, `python -m` module or relative link that
 # does not exist, beyond .ratchets/doc-refs.json. This repo declares no `port`,
 # so ports are not checked, and it has no CLAUDE.md. Existing dangling references are
@@ -125,7 +95,7 @@ allow_refs = [".github/copilot-instructions.md"]
 
 # [dead_code_ratchet] -- the scaffold's baseline-and-ratchet lint for definitions nothing
 # references. The unit run (python -m unittest discover -s tests) includes
-# tests/test_dead_code_ratchet.py, which runs scripts/dead_code_ratchet.py: it fails when
+# tests/test_dead_code_ratchet.py, which runs fleet_ratchets.dead_code_ratchet: it fails when
 # a tracked Python file gains a function, class or method whose name appears nowhere else
 # in the tree, beyond .ratchets/dead-code.json. Every vendored file is declared
 # in [vendored] so its unused API is not reported as this repo's. Skill
@@ -139,7 +109,7 @@ allow    = []
 
 # [conventions_ratchet] -- the scaffold's baseline-and-ratchet stage for fleet conventions
 # one AST rule can check. The unit run (python -m unittest discover -s tests) includes
-# tests/test_conventions_ratchet.py, which runs scripts/conventions_ratchet.py: it fails
+# tests/test_conventions_ratchet.py, which runs fleet_ratchets.conventions_ratchet: it fails
 # when a file's count for an enabled rule rises above its entry in
 # .ratchets/conventions.json. Enabled: no-window (skills spawn on
 # Windows), logging-not-print (skills/ holds the library code) and
@@ -158,7 +128,7 @@ rules       = ["no-window", "logging-not-print", "no-drive-path", "subprocess-ti
 git_wrappers = ["skills/_lib/git_run.py"]
 print_paths = ["skills/"]
 
-# [runtime_write_ratchet] -- scripts/runtime_write_ratchet.py fails when a tracked
+# [runtime_write_ratchet] -- fleet_ratchets.runtime_write_ratchet fails when a tracked
 # Python file gains a write target (open for writing, Path.write_*, mkdir, a log
 # FileHandler, sqlite3.connect, a copy destination) whose path resolves under a code
 # folder, beyond .ratchets/runtime-write.json; a new target it cannot resolve
@@ -171,7 +141,7 @@ baseline = ".ratchets/runtime-write.json"
 
 # [docs_ratchet] -- the scaffold's baseline-and-ratchet lint for the README and docs
 # convention. The unit run (python -m unittest discover -s tests) includes
-# tests/test_docs_ratchet.py, which runs scripts/docs_ratchet.py: it fails when the root
+# tests/test_docs_ratchet.py, which runs fleet_ratchets.docs_ratchet: it fails when the root
 # README.md passes `readme_max_bytes` or a README.md / docs/**/*.md file gains a history
 # marker (an issue reference, a dated heading or a changelog heading) beyond its entry in
 # .ratchets/docs.json. Existing markers are baselined, never excluded. Exit 3
@@ -183,7 +153,7 @@ baseline = ".ratchets/docs.json"
 
 # [comment_ratchet] -- the scaffold's baseline-and-ratchet lint for history in code
 # comments. The unit run (python -m unittest discover -s tests) includes
-# tests/test_comment_ratchet.py, which runs scripts/comment_ratchet.py: it fails when a
+# tests/test_comment_ratchet.py, which runs fleet_ratchets.comment_ratchet: it fails when a
 # .py, .js, .css or .ps1 file gains a `#NNN` issue reference inside a comment beyond its
 # entry in .ratchets/comment.json. A comment states why the code is the way it is
 # now; how it got there lives in the issue, the PR and git log. Every vendored
@@ -198,7 +168,7 @@ history_phrases = true
 
 # [request_budget_ratchet] -- the scaffold's baseline-and-ratchet stage for polling and
 # background-loop waste. The unit run (python -m unittest discover -s tests) includes
-# tests/test_request_budget_ratchet.py, which runs scripts/request_budget_ratchet.py: it
+# tests/test_request_budget_ratchet.py, which runs fleet_ratchets.request_budget_ratchet: it
 # fails when a file's count for a rule rises above .ratchets/request-budget.json.
 # This repo serves no HTTP and ships no browser code under the default browser_paths, so
 # fixed-rate-poll, poll-floor, scan-per-request and timing-middleware have nothing to read:
@@ -215,7 +185,7 @@ server_paths = ["skills/**", "scripts/**"]
 # [port_host_ratchet] -- the scaffold's baseline-and-ratchet lint for ports and
 # machine-local hosts written in tracked code. The unit run (python -m unittest discover
 # -s tests) includes tests/test_port_host_ratchet.py, which runs
-# scripts/port_host_ratchet.py: it fails when a file gains a port or private-network host
+# fleet_ratchets.port_host_ratchet: it fails when a file gains a port or private-network host
 # literal beyond .ratchets/port-host.json. This repo serves nothing and reads no port, so
 # it declares no `resolvers` and the baseline is empty; a file that does come to own port
 # defaults is listed under `resolvers`. Exit 3 (git unusable, a file that cannot be read or
@@ -226,7 +196,7 @@ enabled = true
 
 # [clean_tree_ratchet] -- the scaffold's baseline-and-ratchet stage for "an install
 # leaves git status clean". The unit run includes tests/test_clean_tree_ratchet.py, which
-# runs scripts/clean_tree_ratchet.py: it records git status, runs the smoke once and fails
+# runs fleet_ratchets.clean_tree_ratchet: it records git status, runs the smoke once and fails
 # when the smoke added, changed or deleted a path beyond .ratchets/clean-tree.json. This
 # repo serves nothing, so the smoke is a command: install.ps1 with the user profile and
 # COPILOT_HOME both pointed at the run's scratch folder, so it links the instructions and
@@ -240,7 +210,7 @@ smoke        = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Comm
 data_dir_env = "COPILOT_HOME"
 timeout_s    = 120
 
-# [glossary_ratchet] -- scripts/glossary_ratchet.py fails when a tracked file gains a word the
+# [glossary_ratchet] -- fleet_ratchets.glossary_ratchet fails when a tracked file gains a word the
 # fleet glossary (docs/fleet-glossary.md) or GLOSSARY.md lists under _Avoid_, beyond
 # .ratchets/glossary.json, and on a malformed or contradicting glossary entry. Existing uses
 # are baselined and may only shrink. Exit 3 (not confirmed) fails the gate.
@@ -248,7 +218,7 @@ timeout_s    = 120
 enabled  = true
 baseline = ".ratchets/glossary.json"
 
-# [personal_data_ratchet] -- scripts/personal_data_ratchet.py fails when a tracked file's
+# [personal_data_ratchet] -- fleet_ratchets.personal_data_ratchet fails when a tracked file's
 # count of personal data (local user paths, email addresses, the owner's handle as a value,
 # and the names in this machine's private term list) rises above
 # .ratchets/personal-data.json. This repo is public, so all rules are on. The term list is
@@ -263,8 +233,8 @@ enabled = true
 # exempt = "a library with nothing to install"  # a reason; docs/start-here-ratchet.md
 
 # ---------------------------------------------------------------------------
-# Security ratchet. scripts/security_ratchet.py runs maintained scanners (ruff's
-# bandit codes, Semgrep with the registry packs and scripts/security_rules.yaml,
+# Security ratchet. fleet_ratchets.security_ratchet runs maintained scanners (ruff's
+# bandit codes, Semgrep with the registry packs and the package's security_rules.yaml,
 # pip-audit), keys their findings into one list and fails on a new High finding
 # or a new finding in a file the change touches, beyond .ratchets/security.json.
 # A listed tool that is not installed is exit 3 (not run), never a pass. semgrep
@@ -276,3 +246,15 @@ baseline = ".ratchets/security.json"
 tools    = ["ruff", "semgrep", "pip-audit"]
 # The contract test (tests/security/test_security_contract.py) is filled: a gap in it fails the stage.
 require_contract = true
+
+# fleet-ratchets update bot (project-scaffolding docs/ratchets-package.md, "Update bot"):
+# a daily local job opens a bump pull request when a newer ratchets-v release is tagged.
+# auto_merge is the owner's switch; a major never merges itself.
+[ratchets_update]
+enabled    = true
+auto_merge = false
+forge      = "github"
+remote     = "origin"
+base       = "main"
+requirements = "requirements-dev.txt"
+gate       = ["{python}", "-m", "fleet_ratchets.run_ratchets"]

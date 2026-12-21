@@ -12,20 +12,20 @@ from __future__ import annotations
 import tomllib
 import unittest
 
+import fleet_ratchets
 from test_structure_ratchet import REPO_ROOT, assert_ratchet_passes
 
-SCRIPT = REPO_ROOT / "scripts" / "conventions_ratchet.py"
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
+SCRIPT = _RATCHETS / "conventions_ratchet.py"
 
 
 class Declaration(unittest.TestCase):
-    def test_ratchet_is_declared_and_its_script_is_vendored(self) -> None:
+    def test_ratchet_is_declared(self) -> None:
         fleet = tomllib.loads((REPO_ROOT / ".fleet.toml").read_text(encoding="utf-8"))
         table = fleet["conventions_ratchet"]
         self.assertIs(table["enabled"], True)
         self.assertTrue((REPO_ROOT / table["baseline"]).is_file())
-        entry = fleet["vendored"]["conventions_ratchet"]
-        self.assertEqual(entry["dest"], "scripts/conventions_ratchet.py")
-        self.assertTrue((REPO_ROOT / entry["dest"]).is_file())
 
     def test_only_rules_with_a_matching_helper_are_enabled(self) -> None:
         fleet = tomllib.loads((REPO_ROOT / ".fleet.toml").read_text(encoding="utf-8"))

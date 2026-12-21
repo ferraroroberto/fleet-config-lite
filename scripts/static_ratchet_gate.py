@@ -22,9 +22,13 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "skills" / "_lib"))
+import fleet_ratchets
 from no_window import NO_WINDOW  # noqa: E402
 
-SCRIPT = REPO_ROOT / "scripts" / "static_ratchet.py"
+#: The installed package's folder: the wrappers run its modules by path.
+RATCHETS = Path(fleet_ratchets.__path__[0])
+
+SCRIPT = RATCHETS / "static_ratchet.py"
 
 EXIT_PASS, EXIT_NEW, EXIT_CONFIG, EXIT_NOT_CONFIRMED = 0, 1, 2, 3
 

@@ -1,6 +1,6 @@
 # Ratchets
 
-Per-ratchet specifics for the fifteen vendored baseline-and-ratchet quality gates
+Per-ratchet specifics for the fifteen baseline-and-ratchet quality gates of the pinned `fleet-ratchets` package
 listed in the root [README.md](../README.md)'s "The ratchets" table. The
 mechanics shared by all fifteen — vendoring, the never-shrinks-except-by-review
 baseline, exit 3 always failing as NOT CONFIRMED — are stated once there; this
@@ -88,7 +88,7 @@ zero, so a docstring states the present-tense why too.
 
 ## runtime write
 
-Vendored with its sibling `scripts/runtime_write_resolve.py`, which the script
+Vendored with its sibling `fleet_ratchets.runtime_write_resolve`, which the script
 imports. The default code folders apply. The baseline is empty and no `# runtime-write-exempt` marker sits
 outside the vendored scripts and the two in the guarded writer. A destination a caller names
 (a deck dir, `--out-dir`) is written through
@@ -99,7 +99,7 @@ run itself, so there is no stage outside them to bracket.
 
 ## request budget
 
-Vendored with its sibling `scripts/request_budget_scan.py`, which holds the readers. This repo
+Vendored with its sibling `fleet_ratchets.request_budget_scan`, which holds the readers. This repo
 serves no HTTP and carries no browser code under the default `browser_paths`, so the poll
 rules (`fixed-rate-poll`, `poll-floor`), `timing-middleware` and `scan-per-request` have
 nothing to read: `scan-per-request` prints OFF because no `handler_dirs` is declared, and the
@@ -109,16 +109,16 @@ that must run unwatched is declared there with its path, function, interval and 
 
 ## port host
 
-Vendored with its sibling `scripts/ratchet_baseline.py`, which keeps the baseline in `.ratchets/port-host.json`. This repo serves nothing and reads no port, so no `resolvers` are declared and the baseline is empty. A port or machine-local host written in the tracked scripts or code is a hit; a file that comes to own port defaults is listed under `resolvers` before the baseline is touched, and the ports are read from its config instead. A hit that must stay carries a `port-host-exempt: <reason>` marker, printed on every run.
+Vendored with its sibling `fleet_ratchets.ratchet_baseline`, which keeps the baseline in `.ratchets/port-host.json`. This repo serves nothing and reads no port, so no `resolvers` are declared and the baseline is empty. A port or machine-local host written in the tracked scripts or code is a hit; a file that comes to own port defaults is listed under `resolvers` before the baseline is touched, and the ports are read from its config instead. A hit that must stay carries a `port-host-exempt: <reason>` marker, printed on every run.
 
 ## clean tree
 
-Vendored with the same `scripts/ratchet_baseline.py`; the baseline is `.ratchets/clean-tree.json`. This repo serves nothing, so the smoke is a command: Windows PowerShell runs `install.ps1 -SkipVenv -SkipChecklist` once, with `COPILOT_HOME` exported as the run's scratch folder and `USERPROFILE` set to the same folder inside the command. The profile is moved as well because the installer reads `~/.agents/skills` to detect a shared machine, and on a machine that also runs the full fleet that check would skip every write and leave the smoke empty. With both moved, the instructions copy and the skill junctions land in the scratch folder, so the real Copilot home is never touched, and the ratchet removes the scratch folder afterwards. The baseline is empty: the installer writes nothing under the checkout. A smoke that cannot start, times out or exits non-zero is exit 3, NOT CONFIRMED. The stage needs Windows PowerShell on the machine that runs the tests, like the installer itself.
+Vendored with the same `fleet_ratchets.ratchet_baseline`; the baseline is `.ratchets/clean-tree.json`. This repo serves nothing, so the smoke is a command: Windows PowerShell runs `install.ps1 -SkipVenv -SkipChecklist` once, with `COPILOT_HOME` exported as the run's scratch folder and `USERPROFILE` set to the same folder inside the command. The profile is moved as well because the installer reads `~/.agents/skills` to detect a shared machine, and on a machine that also runs the full fleet that check would skip every write and leave the smoke empty. With both moved, the instructions copy and the skill junctions land in the scratch folder, so the real Copilot home is never touched, and the ratchet removes the scratch folder afterwards. The baseline is empty: the installer writes nothing under the checkout. A smoke that cannot start, times out or exits non-zero is exit 3, NOT CONFIRMED. The stage needs Windows PowerShell on the machine that runs the tests, like the installer itself.
 
 ## personal data
 
-Vendored with the same `scripts/ratchet_baseline.py`; the baseline is `.ratchets/personal-data.json`, which holds paths and counts only. This repo is public, so every rule is on and nothing is excluded; the tests fail if `[personal_data_ratchet]` gains a `rules` or `exclude` key. The term rules read the machine-local list described in the README's Tests section, so a machine without one is exit 3, NOT CONFIRMED. A finding prints as file, line and rule, never the matched text. Replace a new hit with a placeholder; one that must stay carries `<rule>-exempt: <reason>`, printed on every run.
+Vendored with the same `fleet_ratchets.ratchet_baseline`; the baseline is `.ratchets/personal-data.json`, which holds paths and counts only. This repo is public, so every rule is on and nothing is excluded; the tests fail if `[personal_data_ratchet]` gains a `rules` or `exclude` key. The term rules read the machine-local list described in the README's Tests section, so a machine without one is exit 3, NOT CONFIRMED. A finding prints as file, line and rule, never the matched text. Replace a new hit with a placeholder; one that must stay carries `<rule>-exempt: <reason>`, printed on every run.
 
 ## start here
 
-Vendored with the same `scripts/ratchet_baseline.py`; the baseline is `.ratchets/start-here.json`. It fails when `docs/start-here.md` or `docs/quick-reference.md` is missing, when the README has no Markdown link to the start page, when the start page loses a numbered step's `Check:` or `If it fails:` line or its closing `## For an agent` section, and when either page still holds template text. This repo installs by script and runs nothing, so the pages say so: the quick reference lists no port and no daemon. The baseline is empty. The ratchet reads text only; the commands on the start page were run once against a scratch profile when it was written,. Rules: [start-here-ratchet.md](start-here-ratchet.md).
+Vendored with the same `fleet_ratchets.ratchet_baseline`; the baseline is `.ratchets/start-here.json`. It fails when `docs/start-here.md` or `docs/quick-reference.md` is missing, when the README has no Markdown link to the start page, when the start page loses a numbered step's `Check:` or `If it fails:` line or its closing `## For an agent` section, and when either page still holds template text. This repo installs by script and runs nothing, so the pages say so: the quick reference lists no port and no daemon. The baseline is empty. The ratchet reads text only; the commands on the start page were run once against a scratch profile when it was written,. Rules: [start-here-ratchet.md](start-here-ratchet.md).

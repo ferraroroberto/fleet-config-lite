@@ -12,22 +12,21 @@ from __future__ import annotations
 import tomllib
 import unittest
 
+import fleet_ratchets
 from test_structure_ratchet import REPO_ROOT, assert_ratchet_passes
 
-SCRIPT = REPO_ROOT / "scripts" / "runtime_write_ratchet.py"
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
+SCRIPT = _RATCHETS / "runtime_write_ratchet.py"
 
 
 class Declaration(unittest.TestCase):
-    def test_ratchet_is_declared_and_both_scripts_are_vendored(self) -> None:
+    def test_ratchet_is_declared(self) -> None:
         fleet = tomllib.loads((REPO_ROOT / ".fleet.toml").read_text(encoding="utf-8"))
         table = fleet["runtime_write_ratchet"]
         self.assertIs(table["enabled"], True)
         self.assertTrue((REPO_ROOT / table["baseline"]).is_file())
         # The ratchet imports its sibling resolver, so both copies must be present.
-        for name in ("runtime_write_ratchet", "runtime_write_resolve", "ratchet_baseline"):
-            entry = fleet["vendored"][name]
-            self.assertEqual(entry["dest"], f"scripts/{name}.py")
-            self.assertTrue((REPO_ROOT / entry["dest"]).is_file())
 
 
 class RealRepoRatchet(unittest.TestCase):

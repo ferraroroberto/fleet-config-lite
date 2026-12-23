@@ -16,7 +16,7 @@ run_ratchets = { src = "scripts/ratchets/run_ratchets.py", sha = "adbee1bb5cb91e
 start_here_ratchet_doc = { src = "docs/start-here-ratchet.md", sha = "adbee1bb5cb91ec62955d6aa37a9fce6c3636b32", dest = "docs/start-here-ratchet.md" }
 
 # [static_ratchet] -- the scaffold's baseline-and-ratchet static analysis. The unit
-# run (python -m unittest discover -s tests) includes tests/test_static_ratchet.py,
+# run (python -m unittest discover -s tests) includes tests/unit/gate/test_static_ratchet.py,
 # which runs scripts/static_ratchet_gate.py, which wraps fleet_ratchets.static_ratchet:
 # it fails on a duplicate block (jscpd via npx, Python and JS) or an unused
 # import/variable (ruff F401,F841) or a curated ruff bug/security finding (B and S
@@ -46,7 +46,7 @@ enabled  = true
 baseline = ".ratchets/static.json"
 
 # [structure_ratchet] -- the scaffold's baseline-and-ratchet layout stage. The unit
-# run (python -m unittest discover -s tests) includes tests/test_structure_ratchet.py,
+# run (python -m unittest discover -s tests) includes tests/unit/gate/test_structure_ratchet.py,
 # which runs fleet_ratchets.structure_ratchet: it fails when a new file passes 1,000
 # lines, a new function 100 lines or a flat directory 40 modules, when a baselined
 # offender grows past its size in .ratchets/structure.json, and when the root
@@ -60,7 +60,7 @@ baseline = ".ratchets/structure.json"
 
 # [instruction_ratchet] -- the scaffold's baseline-and-ratchet lint over instruction
 # files. The unit run (python -m unittest discover -s tests) includes
-# tests/test_instruction_ratchet.py, which runs fleet_ratchets.instruction_ratchet: it fails
+# tests/unit/gate/test_instruction_ratchet.py, which runs fleet_ratchets.instruction_ratchet: it fails
 # when a SKILL.md (or a doc one links) gains a hit on a deterministic prompt-audit rule,
 # or passes a size cap, beyond .ratchets/instruction.json. This repo keeps its
 # skills under skills/ and has no CLAUDE.md or AGENTS.md. Existing hits are baselined at
@@ -79,7 +79,7 @@ repeated_text_words = 12
 
 # [doc_refs_ratchet] -- the scaffold's baseline-and-ratchet lint over documentation
 # references. The unit run (python -m unittest discover -s tests) includes
-# tests/test_doc_refs_ratchet.py, which runs fleet_ratchets.doc_refs_ratchet: it fails when
+# tests/unit/gate/test_doc_refs_ratchet.py, which runs fleet_ratchets.doc_refs_ratchet: it fails when
 # README.md or docs/**/*.md names a repo path, `python -m` module or relative link that
 # does not exist, beyond .ratchets/doc-refs.json. This repo declares no `port`,
 # so ports are not checked, and it has no CLAUDE.md. Existing dangling references are
@@ -95,7 +95,7 @@ allow_refs = [".github/copilot-instructions.md"]
 
 # [dead_code_ratchet] -- the scaffold's baseline-and-ratchet lint for definitions nothing
 # references. The unit run (python -m unittest discover -s tests) includes
-# tests/test_dead_code_ratchet.py, which runs fleet_ratchets.dead_code_ratchet: it fails when
+# tests/unit/gate/test_dead_code_ratchet.py, which runs fleet_ratchets.dead_code_ratchet: it fails when
 # a tracked Python file gains a function, class or method whose name appears nowhere else
 # in the tree, beyond .ratchets/dead-code.json. Every vendored file is declared
 # in [vendored] so its unused API is not reported as this repo's. Skill
@@ -109,7 +109,7 @@ allow    = []
 
 # [conventions_ratchet] -- the scaffold's baseline-and-ratchet stage for fleet conventions
 # one AST rule can check. The unit run (python -m unittest discover -s tests) includes
-# tests/test_conventions_ratchet.py, which runs fleet_ratchets.conventions_ratchet: it fails
+# tests/unit/gate/test_conventions_ratchet.py, which runs fleet_ratchets.conventions_ratchet: it fails
 # when a file's count for an enabled rule rises above its entry in
 # .ratchets/conventions.json. Enabled: no-window (skills spawn on
 # Windows), logging-not-print (skills/ holds the library code) and
@@ -141,7 +141,7 @@ baseline = ".ratchets/runtime-write.json"
 
 # [docs_ratchet] -- the scaffold's baseline-and-ratchet lint for the README and docs
 # convention. The unit run (python -m unittest discover -s tests) includes
-# tests/test_docs_ratchet.py, which runs fleet_ratchets.docs_ratchet: it fails when the root
+# tests/unit/gate/test_docs_ratchet.py, which runs fleet_ratchets.docs_ratchet: it fails when the root
 # README.md passes `readme_max_bytes` or a README.md / docs/**/*.md file gains a history
 # marker (an issue reference, a dated heading or a changelog heading) beyond its entry in
 # .ratchets/docs.json. Existing markers are baselined, never excluded. Exit 3
@@ -153,7 +153,7 @@ baseline = ".ratchets/docs.json"
 
 # [comment_ratchet] -- the scaffold's baseline-and-ratchet lint for history in code
 # comments. The unit run (python -m unittest discover -s tests) includes
-# tests/test_comment_ratchet.py, which runs fleet_ratchets.comment_ratchet: it fails when a
+# tests/unit/gate/test_comment_ratchet.py, which runs fleet_ratchets.comment_ratchet: it fails when a
 # .py, .js, .css or .ps1 file gains a `#NNN` issue reference inside a comment beyond its
 # entry in .ratchets/comment.json. A comment states why the code is the way it is
 # now; how it got there lives in the issue, the PR and git log. Every vendored
@@ -168,7 +168,7 @@ history_phrases = true
 
 # [request_budget_ratchet] -- the scaffold's baseline-and-ratchet stage for polling and
 # background-loop waste. The unit run (python -m unittest discover -s tests) includes
-# tests/test_request_budget_ratchet.py, which runs fleet_ratchets.request_budget_ratchet: it
+# tests/unit/gate/test_request_budget_ratchet.py, which runs fleet_ratchets.request_budget_ratchet: it
 # fails when a file's count for a rule rises above .ratchets/request-budget.json.
 # This repo serves no HTTP and ships no browser code under the default browser_paths, so
 # fixed-rate-poll, poll-floor, scan-per-request and timing-middleware have nothing to read:
@@ -184,7 +184,7 @@ server_paths = ["skills/**", "scripts/**"]
 
 # [port_host_ratchet] -- the scaffold's baseline-and-ratchet lint for ports and
 # machine-local hosts written in tracked code. The unit run (python -m unittest discover
-# -s tests) includes tests/test_port_host_ratchet.py, which runs
+# -s tests) includes tests/unit/gate/test_port_host_ratchet.py, which runs
 # fleet_ratchets.port_host_ratchet: it fails when a file gains a port or private-network host
 # literal beyond .ratchets/port-host.json. This repo serves nothing and reads no port, so
 # it declares no `resolvers` and the baseline is empty; a file that does come to own port
@@ -195,7 +195,7 @@ server_paths = ["skills/**", "scripts/**"]
 enabled = true
 
 # [clean_tree_ratchet] -- the scaffold's baseline-and-ratchet stage for "an install
-# leaves git status clean". The unit run includes tests/test_clean_tree_ratchet.py, which
+# leaves git status clean". The unit run includes tests/unit/gate/test_clean_tree_ratchet.py, which
 # runs fleet_ratchets.clean_tree_ratchet: it records git status, runs the smoke once and fails
 # when the smoke added, changed or deleted a path beyond .ratchets/clean-tree.json. This
 # repo serves nothing, so the smoke is a command: install.ps1 with the user profile and

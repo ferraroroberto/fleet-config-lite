@@ -21,7 +21,7 @@ once in `skills/_lib/issue_host.py`, per the `layout.md` rule that a second
 caller moves a helper to `skills/_lib/`. `scripts/static_ratchet_gate.py` maps the script's exit codes (0
 pass; 1 new finding; 2 bad config; 3 detector could not run). The ratchet
 tests share one assertion, `assert_ratchet_passes` in
-`tests/test_structure_ratchet.py`.
+`tests/unit/gate/test_structure_ratchet.py`.
 
 ## structure
 

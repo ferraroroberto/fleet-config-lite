@@ -7,7 +7,7 @@ r"""The verification run's static-ratchet stage: run the vendored script, map it
 not run (no `npx`, no network on the first `npx`, ruff missing, a timeout).
 Exit 3 means nothing was checked, so it must fail the run as its own state and
 never read as a pass or a skip. This wrapper is the one place that mapping
-lives, so a test can pin it; `tests/test_static_ratchet.py` calls the wrapper,
+lives, so a test can pin it; `tests/unit/gate/test_static_ratchet.py` calls the wrapper,
 never the script.
 
 Exit 0 only when the script exited 0; every other outcome exits 1 with its

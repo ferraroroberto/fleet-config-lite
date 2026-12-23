@@ -2,8 +2,8 @@
 
 The repo's one outbound fetch is `skills/_lib/send_file.py`'s POST to the launcher on this PC; it
 serves no HTTP route, so it has no webhook and no WebSocket. Run it with
-`python -m pytest tests/security` from the repo root (the gate's unittest run reads this file
-through the security ratchet but does not collect it). Contract: docs/security-ratchet.md
+`python -m pytest tests/api/security` from the repo root (the gate's unittest run reads this file
+through the security ratchet but does not collect it). Contract: docs/ratchets/safety/security-ratchet.md
 ("Safe remote control"); the checks: fleet_ratchets.security_contract.
 """
 
@@ -16,7 +16,7 @@ from pathlib import Path
 
 from fleet_ratchets.security_contract import assert_redirect_to_metadata_refused
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills" / "_lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "skills" / "_lib"))
 
 import send_file  # noqa: E402
 

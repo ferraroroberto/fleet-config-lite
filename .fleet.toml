@@ -11,9 +11,9 @@ shape        = "skills-governance"
 [vendored]
 webhook_replay = { src = "src/webhook_replay.py", sha = "d62181f28cf36ca676f8a3b424271c5c3a728487", dest = "src/webhook_replay.py" }
 safe_outbound = { src = "src/safe_outbound.py", sha = "d62181f28cf36ca676f8a3b424271c5c3a728487", dest = "src/safe_outbound.py" }
-security_ratchet_doc = { src = "docs/security-ratchet.md", sha = "ed092e26e7588cd77ae80a376ab73d7d0eb663cf", dest = "docs/security-ratchet.md" }
+security_ratchet_doc = { src = "docs/ratchets/safety/security-ratchet.md", sha = "8720322", dest = "docs/ratchets/safety/security-ratchet.md" }
 run_ratchets = { src = "scripts/ratchets/run_ratchets.py", sha = "adbee1bb5cb91ec62955d6aa37a9fce6c3636b32", dest = "scripts/run_ratchets.py" }
-start_here_ratchet_doc = { src = "docs/start-here-ratchet.md", sha = "adbee1bb5cb91ec62955d6aa37a9fce6c3636b32", dest = "docs/start-here-ratchet.md" }
+start_here_ratchet_doc = { src = "docs/ratchets/writing/start-here-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/start-here-ratchet.md" }
 
 # [static_ratchet] -- the scaffold's baseline-and-ratchet static analysis. The unit
 # run (python -m unittest discover -s tests) includes tests/unit/gate/test_static_ratchet.py,
@@ -23,23 +23,23 @@ start_here_ratchet_doc = { src = "docs/start-here-ratchet.md", sha = "adbee1bb5c
 # codes, S113 included) that is not in .ratchets/static.json.
 # Needs Node and ruff on the interpreter that runs the tests; a detector that cannot
 # run exits 3, which fails the run as NOT CONFIRMED. Procedure + limits:
-# project-scaffolding docs/static-ratchet.md.
+# project-scaffolding docs/ratchets/code/static-ratchet.md.
 fleet_glossary = { src = "docs/fleet-glossary.md", sha = "c1db5cbeafae0131e5fd1b8cc5288eaaf8f7af4a", dest = "docs/fleet-glossary.md" }
 fleet_paths = { src = "src/fleet_paths.py", sha = "eabcdd8a39162786466f16865395142a432572dc", dest = "skills/_lib/fleet_paths.py" }
-clean_tree_ratchet_doc = { src = "docs/clean-tree-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/clean-tree-ratchet.md" }
-comment_ratchet_doc = { src = "docs/comment-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/comment-ratchet.md" }
-conventions_ratchet_doc = { src = "docs/conventions-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/conventions-ratchet.md" }
-dead_code_ratchet_doc = { src = "docs/dead-code-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/dead-code-ratchet.md" }
-doc_refs_ratchet_doc = { src = "docs/doc-refs-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/doc-refs-ratchet.md" }
-docs_ratchet_doc = { src = "docs/docs-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/docs-ratchet.md" }
-glossary_ratchet_doc = { src = "docs/glossary-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/glossary-ratchet.md" }
-instruction_ratchet_doc = { src = "docs/instruction-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/instruction-ratchet.md" }
-personal_data_ratchet_doc = { src = "docs/personal-data-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/personal-data-ratchet.md" }
-port_host_ratchet_doc = { src = "docs/port-host-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/port-host-ratchet.md" }
-request_budget_ratchet_doc = { src = "docs/request-budget-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/request-budget-ratchet.md" }
-runtime_write_ratchet_doc = { src = "docs/runtime-write-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/runtime-write-ratchet.md" }
-static_ratchet_doc = { src = "docs/static-ratchet.md", sha = "6573b1b06ac219ba66ced2717c878cf1c342cbb3", dest = "docs/static-ratchet.md" }
-structure_ratchet_doc = { src = "docs/structure-ratchet.md", sha = "d62181f28cf36ca676f8a3b424271c5c3a728487", dest = "docs/structure-ratchet.md" }
+clean_tree_ratchet_doc = { src = "docs/ratchets/machine/clean-tree-ratchet.md", sha = "8720322", dest = "docs/ratchets/machine/clean-tree-ratchet.md" }
+comment_ratchet_doc = { src = "docs/ratchets/code/comment-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/comment-ratchet.md" }
+conventions_ratchet_doc = { src = "docs/ratchets/code/conventions-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/conventions-ratchet.md" }
+dead_code_ratchet_doc = { src = "docs/ratchets/code/dead-code-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/dead-code-ratchet.md" }
+doc_refs_ratchet_doc = { src = "docs/ratchets/writing/doc-refs-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/doc-refs-ratchet.md" }
+docs_ratchet_doc = { src = "docs/ratchets/writing/docs-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/docs-ratchet.md" }
+glossary_ratchet_doc = { src = "docs/ratchets/writing/glossary-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/glossary-ratchet.md" }
+instruction_ratchet_doc = { src = "docs/ratchets/writing/instruction-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/instruction-ratchet.md" }
+personal_data_ratchet_doc = { src = "docs/ratchets/safety/personal-data-ratchet.md", sha = "8720322", dest = "docs/ratchets/safety/personal-data-ratchet.md" }
+port_host_ratchet_doc = { src = "docs/ratchets/machine/port-host-ratchet.md", sha = "8720322", dest = "docs/ratchets/machine/port-host-ratchet.md" }
+request_budget_ratchet_doc = { src = "docs/ratchets/web/request-budget-ratchet.md", sha = "8720322", dest = "docs/ratchets/web/request-budget-ratchet.md" }
+runtime_write_ratchet_doc = { src = "docs/ratchets/safety/runtime-write-ratchet.md", sha = "8720322", dest = "docs/ratchets/safety/runtime-write-ratchet.md" }
+static_ratchet_doc = { src = "docs/ratchets/code/static-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/static-ratchet.md" }
+structure_ratchet_doc = { src = "docs/ratchets/code/structure-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/structure-ratchet.md" }
 
 [static_ratchet]
 enabled  = true
@@ -53,7 +53,7 @@ baseline = ".ratchets/static.json"
 # folders do not match `shape` plus `extra_roots`. Existing offenders are baselined at
 # today's size, never excluded. Exit 3 (git unusable, an unparseable file, an unknown
 # shape) fails the run as NOT CONFIRMED. Procedure: project-scaffolding
-# docs/structure-ratchet.md.
+# docs/ratchets/code/structure-ratchet.md.
 [structure_ratchet]
 enabled  = true
 baseline = ".ratchets/structure.json"
@@ -66,7 +66,7 @@ baseline = ".ratchets/structure.json"
 # skills under skills/ and has no CLAUDE.md or AGENTS.md. Existing hits are baselined at
 # today's count, never excluded. Exit 3 (git unusable, an unreadable file, an unclosed
 # fence, an unreadable skill description) fails the run as NOT CONFIRMED. Procedure:
-# project-scaffolding docs/instruction-ratchet.md.
+# project-scaffolding docs/ratchets/writing/instruction-ratchet.md.
 [instruction_ratchet]
 enabled    = true
 baseline   = ".ratchets/instruction.json"
@@ -85,7 +85,7 @@ repeated_text_words = 12
 # so ports are not checked, and it has no CLAUDE.md. Existing dangling references are
 # baselined, never excluded. Exit 3 (git
 # unusable, a file that is not UTF-8, an unclosed fence) fails the run as NOT CONFIRMED.
-# Procedure: project-scaffolding docs/doc-refs-ratchet.md.
+# Procedure: project-scaffolding docs/ratchets/writing/doc-refs-ratchet.md.
 [doc_refs_ratchet]
 enabled    = true
 trees    = true
@@ -101,7 +101,7 @@ allow_refs = [".github/copilot-instructions.md"]
 # in [vendored] so its unused API is not reported as this repo's. Skill
 # scripts are plain functions called by name, so no `allow` or `entry_decorators` is
 # needed. Exit 3 (git unusable, a .py file that cannot be read or parsed) fails the run
-# as NOT CONFIRMED. Procedure: project-scaffolding docs/dead-code-ratchet.md.
+# as NOT CONFIRMED. Procedure: project-scaffolding docs/ratchets/code/dead-code-ratchet.md.
 [dead_code_ratchet]
 enabled  = true
 baseline = ".ratchets/dead-code.json"
@@ -120,7 +120,7 @@ allow    = []
 # secret-compare helper. There is no [e2e]
 # router table, so the baseline file needs no tier rule. Existing hits are baselined,
 # never excluded. Exit 3 (git unusable, a .py file that does not parse) fails the run
-# as NOT CONFIRMED. Procedure: project-scaffolding docs/conventions-ratchet.md.
+# as NOT CONFIRMED. Procedure: project-scaffolding docs/ratchets/code/conventions-ratchet.md.
 [conventions_ratchet]
 enabled     = true
 baseline    = ".ratchets/conventions.json"
@@ -134,7 +134,7 @@ print_paths = ["skills/"]
 # folder, beyond .ratchets/runtime-write.json; a new target it cannot resolve
 # is "not confirmed" (exit 3), never clean. The same script brackets the test stages
 # (--snapshot before, --probe after) and fails on any untracked or ignored file the
-# run left under a code folder. Mechanism: project-scaffolding docs/runtime-write-ratchet.md.
+# run left under a code folder. Mechanism: project-scaffolding docs/ratchets/safety/runtime-write-ratchet.md.
 [runtime_write_ratchet]
 enabled  = true
 baseline = ".ratchets/runtime-write.json"
@@ -146,7 +146,7 @@ baseline = ".ratchets/runtime-write.json"
 # marker (an issue reference, a dated heading or a changelog heading) beyond its entry in
 # .ratchets/docs.json. Existing markers are baselined, never excluded. Exit 3
 # (git unusable, a file that is not UTF-8, an unclosed fence or HTML comment) fails the
-# run as NOT CONFIRMED. Procedure: project-scaffolding docs/docs-ratchet.md.
+# run as NOT CONFIRMED. Procedure: project-scaffolding docs/ratchets/writing/docs-ratchet.md.
 [docs_ratchet]
 enabled  = true
 baseline = ".ratchets/docs.json"
@@ -159,7 +159,7 @@ baseline = ".ratchets/docs.json"
 # now; how it got there lives in the issue, the PR and git log. Every vendored
 # destination is left out automatically. Existing references are baselined, never
 # excluded. Exit 3 (git unusable, a file that cannot be scanned) fails the run as
-# NOT CONFIRMED. Procedure: project-scaffolding docs/comment-ratchet.md.
+# NOT CONFIRMED. Procedure: project-scaffolding docs/ratchets/code/comment-ratchet.md.
 [comment_ratchet]
 enabled  = true
 baseline = ".ratchets/comment.json"
@@ -176,7 +176,7 @@ history_phrases = true
 # are not vendored. unwatched-loop and default-pool read the skills Python.
 # Existing hits are baselined, never excluded. Exit 3 (git unusable, a file that cannot be
 # read or parsed) fails the run as NOT CONFIRMED. Procedure: project-scaffolding
-# docs/request-budget-ratchet.md.
+# docs/ratchets/web/request-budget-ratchet.md.
 [request_budget_ratchet]
 enabled      = true
 baseline     = ".ratchets/request-budget.json"
@@ -190,7 +190,7 @@ server_paths = ["skills/**", "scripts/**"]
 # it declares no `resolvers` and the baseline is empty; a file that does come to own port
 # defaults is listed under `resolvers`. Exit 3 (git unusable, a file that cannot be read or
 # parsed) fails the run as NOT CONFIRMED. Procedure: project-scaffolding
-# docs/port-host-ratchet.md.
+# docs/ratchets/machine/port-host-ratchet.md.
 [port_host_ratchet]
 enabled = true
 
@@ -203,7 +203,7 @@ enabled = true
 # skills there and never touches the real Copilot home; the profile is moved too because
 # the installer reads ~/.agents/skills to detect a shared machine. Exit 3 (git unusable,
 # the smoke could not run or exited non-zero) fails the run as NOT CONFIRMED. Procedure:
-# project-scaffolding docs/clean-tree-ratchet.md.
+# project-scaffolding docs/ratchets/machine/clean-tree-ratchet.md.
 [clean_tree_ratchet]
 enabled      = true
 smoke        = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "$env:USERPROFILE = $env:COPILOT_HOME; & ./install.ps1 -SkipVenv -SkipChecklist; exit $LASTEXITCODE"]
@@ -223,14 +223,14 @@ baseline = ".ratchets/glossary.json"
 # and the names in this machine's private term list) rises above
 # .ratchets/personal-data.json. This repo is public, so all rules are on. The term list is
 # never committed: a machine without one reports the term rules `unknown`, which fails the
-# run as NOT CONFIRMED (exit 3). Mechanism: project-scaffolding docs/personal-data-ratchet.md.
+# run as NOT CONFIRMED (exit 3). Mechanism: project-scaffolding docs/ratchets/safety/personal-data-ratchet.md.
 [personal_data_ratchet]
 enabled  = true
 baseline = ".ratchets/personal-data.json"
 
 [start_here_ratchet]
 enabled = true
-# exempt = "a library with nothing to install"  # a reason; docs/start-here-ratchet.md
+# exempt = "a library with nothing to install"  # a reason; docs/ratchets/writing/start-here-ratchet.md
 
 # ---------------------------------------------------------------------------
 # Security ratchet. fleet_ratchets.security_ratchet runs maintained scanners (ruff's
@@ -239,15 +239,15 @@ enabled = true
 # or a new finding in a file the change touches, beyond .ratchets/security.json.
 # A listed tool that is not installed is exit 3 (not run), never a pass. semgrep
 # and pip-audit are isolated tools on PATH, not packages of this venv.
-# Mechanism + limits: docs/security-ratchet.md.
+# Mechanism + limits: docs/ratchets/safety/security-ratchet.md.
 [security_ratchet]
 enabled  = true
 baseline = ".ratchets/security.json"
 tools    = ["ruff", "semgrep", "pip-audit"]
-# The contract test (tests/security/test_security_contract.py) is filled: a gap in it fails the stage.
+# The contract test (tests/api/security/test_security_contract.py) is filled: a gap in it fails the stage.
 require_contract = true
 
-# fleet-ratchets update bot (project-scaffolding docs/ratchets-package.md, "Update bot"):
+# fleet-ratchets update bot (project-scaffolding docs/ratchets/general/ratchets-package.md, "Update bot"):
 # a daily local job opens a bump pull request when a newer ratchets-v release is tagged.
 # auto_merge is the owner's switch; a major never merges itself.
 [ratchets_update]

@@ -113,10 +113,10 @@ Host is detected from `origin` like the other skills: the GitHub path is exercis
 ```powershell
 .venv\Scripts\python.exe -m pip install -r requirements-dev.txt   # ruff for the static ratchet below, pytest for the security contract
 .venv\Scripts\python.exe -m unittest discover -s tests -v
-.venv\Scripts\python.exe -m pytest tests/security
+.venv\Scripts\python.exe -m pytest tests/api/security
 ```
 
-The skills are stdlib only; the test run's dev dependencies are ruff and pytest (`requirements-dev.txt`, pinned), and nothing in them ships to the machines `install.ps1` wires up. The unittest run reads `tests/security/test_security_contract.py` through the security ratchet, which fails when a control (redirect, replay, ticket) has neither a check nor a reasoned exemption; the pytest line runs the redirect check itself.
+The skills are stdlib only; the test run's dev dependencies are ruff and pytest (`requirements-dev.txt`, pinned), and nothing in them ships to the machines `install.ps1` wires up. The unittest run reads `tests/api/security/test_security_contract.py` through the security ratchet, which fails when a control (redirect, replay, ticket) has neither a check nor a reasoned exemption; the pytest line runs the redirect check itself.
 
 The personal-data ratchet also needs a term list on the machine that runs the tests: `~/.config/personal-data/terms.toml`, or the file `PERSONAL_DATA_TERMS` names. It lives outside every repository and is never committed. It holds the five keys `names`, `handles`, `emails`, `domains` and `apps`, each a list of strings, `[]` where there is nothing to block. Without it the test run fails as NOT CONFIRMED.
 

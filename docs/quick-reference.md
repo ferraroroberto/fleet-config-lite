@@ -44,5 +44,5 @@ Nothing serves a build, so there is no version to compare. `git rev-parse HEAD` 
 
 - [layout.md](layout.md): where code goes.
 - [ratchets.md](ratchets.md): what differs per ratchet.
-- [start-here-ratchet.md](start-here-ratchet.md): what keeps these two pages honest.
+- [start-here-ratchet.md](ratchets/writing/start-here-ratchet.md): what keeps these two pages honest.
 - [slides-adoption.md](slides-adoption.md): moving a computer's existing decks onto the slides catalog.

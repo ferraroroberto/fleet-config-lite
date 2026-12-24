@@ -2,8 +2,8 @@
 
 Run:  python -m unittest discover -s tests -v
 
-`scripts/security_ratchet.py` runs ruff's bandit codes, Semgrep and pip-audit (semgrep and
-pip-audit are isolated tools on `PATH`). It exits 3 when a listed scanner is missing or does
+`scripts/security_ratchet.py` runs ruff's bandit codes, Semgrep, pip-audit and gitleaks (the
+last three are isolated tools on `PATH`). It exits 3 when a listed scanner is missing or does
 not answer, which `test_structure_ratchet.assert_ratchet_passes` fails as NOT CONFIRMED.
 """
 

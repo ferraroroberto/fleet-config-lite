@@ -192,6 +192,7 @@ def _post(url: str, body: Dict[str, Any], timeout: float) -> Any:
     if url.startswith("https://"):
         context = ssl.create_default_context()
         context.check_hostname = False
+        # security-exempt: loopback only (checked above, redirects refused); the launcher's certificate names the tailnet host
         context.verify_mode = ssl.CERT_NONE
     opener = urllib.request.build_opener(_NoRedirect, urllib.request.HTTPSHandler(context=context))
     # The host is checked as loopback above and redirects are refused, so this reaches only the launcher on this PC.

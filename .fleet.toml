@@ -292,3 +292,9 @@ not_run      = [
     "fleet_ratchets.personal_data_ratchet: its list of private terms never leaves the PC",
     "fleet_ratchets.security_ratchet: its scanners are not on a host by default",
 ]
+
+# Nightly CI on the Mac (project-scaffolding docs/testing/mac-runner.md).
+[ci.nightly]
+python       = "3.14"
+requirements = ["requirements-dev.txt"]
+unit         = ["tests", "--deselect=tests/unit/gate/test_clean_tree_ratchet.py::RealRepoRatchet::test_the_install_smoke_leaves_the_work_tree_unchanged", "--deselect=tests/unit/gate/test_personal_data_ratchet.py::RealRepoRatchet::test_no_personal_data_count_rises_beyond_the_baseline", "--deselect=tests/unit/gate/test_security_ratchet.py::RealRepoRatchet::test_no_new_scanner_finding_beyond_the_baseline"]

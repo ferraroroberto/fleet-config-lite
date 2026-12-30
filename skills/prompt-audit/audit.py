@@ -605,6 +605,7 @@ def read_ledger(host: str, repo: str) -> dict:
     try:
         issues = [i for i in list_issues(host, repo, LEDGER_LABEL) if i["state"] == "open"]
     except (RuntimeError, ValueError) as exc:
+        # security-exempt: a local CLI result for the operator's own terminal; nothing serves it
         return {"number": None, "rubric": None, "run_at": None, "files": {}, "error": str(exc)}
     keep, strays = pick_ledger(issues)
     if strays:

@@ -380,15 +380,16 @@ class InventoryAndLintTests(unittest.TestCase):
             (root / "plain").mkdir()
             self.assertEqual(sorted(pa.fleet_repos(root / "home", root)), ["home", "repo-a"])
 
-            (root / "home" / "global-instructions.md").write_text("# G\n\nKeep it small.\n", encoding="utf-8")
+            (root / "home" / "docs").mkdir()
+            (root / "home" / "docs" / "global-instructions.md").write_text("# G\n\nKeep it small.\n", encoding="utf-8")
             (root / "home" / "skills" / "s").mkdir(parents=True)
             (root / "home" / "skills" / "s" / "SKILL.md").write_text("---\nname: s\ndescription: Does x.\n---\n", encoding="utf-8")
             (root / "repo-a" / ".github").mkdir()
             (root / "repo-a" / ".github" / "copilot-instructions.md").write_text("x\n", encoding="utf-8")
             (root / "repo-a" / "CLAUDE.md").write_text("x\n", encoding="utf-8")
             keys = [e.key for e in pa.inventory(pa.fleet_repos(root / "home", root), AUD, "home")]
-            self.assertEqual(keys[0], "home/global-instructions.md")
-            self.assertEqual(set(keys), {"home/global-instructions.md", "home/skills/s/SKILL.md",
+            self.assertEqual(keys[0], "home/docs/global-instructions.md")
+            self.assertEqual(set(keys), {"home/docs/global-instructions.md", "home/skills/s/SKILL.md",
                                          "repo-a/CLAUDE.md", "repo-a/.github/copilot-instructions.md"})
 
     def test_the_fleet_root_comes_from_the_resolver_not_the_home_folder(self):

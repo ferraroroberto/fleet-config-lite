@@ -35,7 +35,7 @@ None. The repo listens on nothing and reads no port.
 | a skill's `SKILL.md` or script | nothing to install; start a new Copilot session to load it |
 | the checkout's folder or the folder holding the repos | run `install.ps1` again (`-FleetRoot <folder>` when the repos are not beside this checkout) |
 | a new, renamed or removed folder under `skills/` | run `install.ps1` again, then start a new Copilot session |
-| `global-instructions.md` | start a new Copilot session; run `install.ps1` again if the installer copied the file instead of linking it |
+| `docs/global-instructions.md` | start a new Copilot session; run `install.ps1` again if the installer copied the file instead of linking it |
 | a ratchet, `.fleet.toml` or a baseline | nothing; the next test run reads it |
 
 Nothing serves a build, so there is no version to compare. `git rev-parse HEAD` in the checkout is the version Copilot loads, because the links point into it.

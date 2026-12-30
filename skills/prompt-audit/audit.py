@@ -1,7 +1,7 @@
 """Deterministic half of the lite `/prompt-audit` (a port of the full fleet-config prompt-audit).
 
 The skill checks instruction files (CLAUDE.md, AGENTS.md, copilot-instructions.md,
-global-instructions.md, .claude/rules/*.md, SKILL.md) against the vendors' current
+docs/global-instructions.md, .claude/rules/*.md, SKILL.md) against the vendors' current
 prompting guidance. "The helper measures, the session judges": this module does
 every exact step -- hashing fetched guides against their baselines, enumerating the
 scan surface, counting lint hits, the skip-unchanged ledger, and the digest -- so no
@@ -265,7 +265,7 @@ def inventory(repos: Dict[str, Path], audiences: Dict[str, dict], home_name: str
     wanted: List[Tuple[str, Path]] = []
     home = repos.get(home_name)
     if home:
-        wanted.append((home_name, home / GLOBAL_FILE))
+        wanted.append((home_name, home / "docs" / GLOBAL_FILE))
     if MASTER_REPO in repos:
         wanted.append((MASTER_REPO, repos[MASTER_REPO] / "CLAUDE.md"))
     for name, d in sorted(repos.items()):

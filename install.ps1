@@ -4,7 +4,7 @@
 # copilot\ folder and are installed by its copilot\install.ps1; this installer writes none of them.
 #
 # What it writes, and where:
-# 1. Instructions: links global-instructions.md to
+# 1. Instructions: links docs\global-instructions.md to
 #    %USERPROFILE%\.copilot\copilot-instructions.md (symlink, else a marked copy),
 #    only when that path is free or already ours.
 # 2. Skills: junctions skills\<name> into %USERPROFILE%\.copilot\skills\<name>,
@@ -194,8 +194,8 @@ if ($oldHooks.Count -gt 0) {
 #     copilot-instructions.md has neither, so it is left alone with a [skip].
 # Copies are refreshed on every run, so a machine that cannot create file
 # symlinks (they need admin or Developer Mode; the junctions used for skills/
-# below don't) still tracks global-instructions.md.
-$instructionsSource = Join-Path $repo 'global-instructions.md'
+# below don't) still tracks docs\global-instructions.md.
+$instructionsSource = Join-Path $repo 'docs\global-instructions.md'
 $instructionsTarget = Join-Path $copilotHome 'copilot-instructions.md'
 $instructionsMarker = '<!-- fleet-config-lite: managed copy of global-instructions.md; install.ps1 overwrites this file -->'
 $skipInstructions = $false
@@ -206,13 +206,19 @@ if ($shared) {
 } elseif (Test-Path $instructionsTarget) {
     $item = Get-Item $instructionsTarget -Force
     if ($item.LinkType -eq 'SymbolicLink') {
-        $ours = $item.Target -like "*$instructionsSource*"
-        if ($ours) {
+        $linked = [string]($item.Target | Select-Object -First 1)
+        $ours = $linked -like "*$instructionsSource*"
+        # A link into this checkout whose target is gone is one an earlier install made
+        # before the source file moved; it is dropped here and written again below.
+        if (($linked -like "$repo\*") -and -not (Test-Path -LiteralPath $linked)) {
+            [System.IO.File]::Delete($instructionsTarget)
+        } elseif ($ours) {
             Write-Host "[ok] copilot-instructions.md already linked -> $instructionsTarget"
+            $skipInstructions = $true
         } else {
             Write-Host "[skip] copilot-instructions.md exists and is not ours -> $instructionsTarget"
+            $skipInstructions = $true
         }
-        $skipInstructions = $true
     } else {
         $existing = [System.IO.File]::ReadAllText($instructionsTarget)
         $sourceText = [System.IO.File]::ReadAllText($instructionsSource)
@@ -220,7 +226,7 @@ if ($shared) {
         if (($firstLine -eq $instructionsMarker) -or ($existing -ceq $sourceText)) {
             Remove-Item $instructionsTarget -Force
         } else {
-            Write-Host "[skip] copilot-instructions.md exists and is not ours (no marker, differs from global-instructions.md) -> $instructionsTarget"
+            Write-Host "[skip] copilot-instructions.md exists and is not ours (no marker, differs from docs\global-instructions.md) -> $instructionsTarget"
             Write-Host "       move or delete it and re-run to let the installer manage it"
             $skipInstructions = $true
         }

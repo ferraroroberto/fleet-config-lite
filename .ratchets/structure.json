@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "band": {"files": 1, "functions": 2},
+  "band": {"files": 0, "functions": 0},
   "root_extras": [],
   "shape_contract": {
-    "root_files": ["global-instructions.md"],
+    "root_files": [],
     "redundant": [],
     "folder_types": {}
   },

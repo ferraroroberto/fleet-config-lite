@@ -72,7 +72,7 @@ enabled    = true
 baseline   = ".ratchets/instruction.json"
 skill_dirs = ["skills"]
 # `agents_pointer` stays off: it requires an AGENTS.md pointing at a CLAUDE.md, and this repo
-# has neither (the Copilot instructions are global-instructions.md).
+# has neither (the Copilot instructions are docs/global-instructions.md).
 ci_expectations     = true
 claude_md_max_lines = 120
 repeated_text_words = 12

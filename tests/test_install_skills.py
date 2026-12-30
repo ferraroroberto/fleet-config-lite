@@ -50,7 +50,8 @@ class InstallSkillsTests(unittest.TestCase):
         self.repo = self.root / "lite"
         self.repo.mkdir()
         shutil.copy2(REPO / "install.ps1", self.repo / "install.ps1")
-        shutil.copy2(REPO / "global-instructions.md", self.repo / "global-instructions.md")
+        (self.repo / "docs").mkdir()
+        shutil.copy2(REPO / "docs" / "global-instructions.md", self.repo / "docs" / "global-instructions.md")
         (self.repo / "skills" / "demo").mkdir(parents=True)
         (self.repo / "skills" / "demo" / "SKILL.md").write_text("demo", encoding="utf-8")
         self.profile = self.root / "profile"
@@ -95,6 +96,24 @@ class InstallSkillsTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("[missing] venv pip", proc.stdout)
         self.assertNotIn("[ok] venv pip", proc.stdout)
+
+    def test_a_link_left_dangling_by_a_moved_source_is_replaced(self) -> None:
+        # A real file symlink needs elevation or Developer Mode, so only the installer's
+        # look at the target is stood in: it reads as a link to a source that has moved.
+        target = self.home / "copilot-instructions.md"
+        target.write_text("stale", encoding="utf-8")
+        proc = _ps(
+            "function Get-Item { [CmdletBinding()] param([Parameter(Position=0)][string]$Path, "
+            "[string]$LiteralPath, [switch]$Force) "
+            f"if ($Path -eq '{target}') {{ [pscustomobject]@{{ LinkType = 'SymbolicLink'; "
+            f"Target = '{self.repo / 'gone.md'}' }} }} "
+            "else { Microsoft.PowerShell.Management\\Get-Item @PSBoundParameters } }; "
+            f"& '{self.repo / 'install.ps1'}' -SkipVenv -SkipChecklist",
+            env={**os.environ, "COPILOT_HOME": str(self.home), "USERPROFILE": str(self.profile)},
+        )
+
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("# Global instructions", target.read_text(encoding="utf-8"), proc.stdout)
 
     def test_a_dedicated_machine_links_the_instructions_and_writes_no_hook(self) -> None:
         proc = self.install()

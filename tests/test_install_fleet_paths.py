@@ -33,7 +33,8 @@ class InstallFleetPathsTests(unittest.TestCase):
         self.repo = self.root / "lite"
         (self.repo / ".venv").mkdir(parents=True)
         shutil.copy2(REPO / "install.ps1", self.repo / "install.ps1")
-        shutil.copy2(REPO / "global-instructions.md", self.repo / "global-instructions.md")
+        (self.repo / "docs").mkdir()
+        shutil.copy2(REPO / "docs" / "global-instructions.md", self.repo / "docs" / "global-instructions.md")
         (self.repo / "skills").mkdir()
         self.profile = self.root / "profile"
         (self.profile / ".copilot").mkdir(parents=True)

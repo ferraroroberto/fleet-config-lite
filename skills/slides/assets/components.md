@@ -500,6 +500,7 @@ Appended to every content slide, marked `<!-- deck-nav -->` (the marker is what 
       var j = i + d;
       if (j < 0) { location.href = "s00-nav.html"; return; }
       if (j >= slides.length) return;
+      // security-exempt: the target is a filename from the literal slides list above, never outside input
       location.href = slides[j];
     });
   })();

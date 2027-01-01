@@ -20,4 +20,5 @@
 /skills/_lib/fleet_paths.py
 /src/safe_outbound.py
 /src/webhook_replay.py
+/tests/unit/security/README.md
 # END vendored-copies

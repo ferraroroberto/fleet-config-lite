@@ -9,11 +9,12 @@ description  = "Lite fleet-config: shared skills and global instructions for age
 shape        = "skills-governance"
 
 [vendored]
-webhook_replay = { src = "src/webhook_replay.py", sha = "d62181f28cf36ca676f8a3b424271c5c3a728487", dest = "src/webhook_replay.py" }
-safe_outbound = { src = "src/safe_outbound.py", sha = "d62181f28cf36ca676f8a3b424271c5c3a728487", dest = "src/safe_outbound.py" }
-security_ratchet_doc = { src = "docs/ratchets/safety/security-ratchet.md", sha = "895aa122f45cb7655427b0e9890beee7d8db6140", dest = "docs/ratchets/safety/security-ratchet.md" }
-run_ratchets = { src = "scripts/ratchets/run_ratchets.py", sha = "adbee1bb5cb91ec62955d6aa37a9fce6c3636b32", dest = "scripts/run_ratchets.py" }
-start_here_ratchet_doc = { src = "docs/ratchets/writing/start-here-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/start-here-ratchet.md" }
+security_tests_readme = { src = "tests/unit/security/README.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "tests/unit/security/README.md" }
+webhook_replay = { src = "src/webhook_replay.py", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "src/webhook_replay.py" }
+safe_outbound = { src = "src/safe_outbound.py", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "src/safe_outbound.py" }
+security_ratchet_doc = { src = "docs/ratchets/safety/security-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/safety/security-ratchet.md" }
+run_ratchets = { src = "scripts/ratchets/run_ratchets.py", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "scripts/run_ratchets.py" }
+start_here_ratchet_doc = { src = "docs/ratchets/writing/start-here-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/writing/start-here-ratchet.md" }
 
 # [static_ratchet] -- the scaffold's baseline-and-ratchet static analysis. The unit
 # run (python -m unittest discover -s tests) includes tests/unit/gate/test_static_ratchet.py,
@@ -24,22 +25,22 @@ start_here_ratchet_doc = { src = "docs/ratchets/writing/start-here-ratchet.md", 
 # Needs Node and ruff on the interpreter that runs the tests; a detector that cannot
 # run exits 3, which fails the run as NOT CONFIRMED. Procedure + limits:
 # project-scaffolding docs/ratchets/code/static-ratchet.md.
-fleet_glossary = { src = "docs/fleet-glossary.md", sha = "c1db5cbeafae0131e5fd1b8cc5288eaaf8f7af4a", dest = "docs/fleet-glossary.md" }
-fleet_paths = { src = "src/fleet_paths.py", sha = "eabcdd8a39162786466f16865395142a432572dc", dest = "skills/_lib/fleet_paths.py" }
-clean_tree_ratchet_doc = { src = "docs/ratchets/machine/clean-tree-ratchet.md", sha = "8720322", dest = "docs/ratchets/machine/clean-tree-ratchet.md" }
-comment_ratchet_doc = { src = "docs/ratchets/code/comment-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/comment-ratchet.md" }
-conventions_ratchet_doc = { src = "docs/ratchets/code/conventions-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/conventions-ratchet.md" }
-dead_code_ratchet_doc = { src = "docs/ratchets/code/dead-code-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/dead-code-ratchet.md" }
-doc_refs_ratchet_doc = { src = "docs/ratchets/writing/doc-refs-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/doc-refs-ratchet.md" }
-docs_ratchet_doc = { src = "docs/ratchets/writing/docs-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/docs-ratchet.md" }
-glossary_ratchet_doc = { src = "docs/ratchets/writing/glossary-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/glossary-ratchet.md" }
-instruction_ratchet_doc = { src = "docs/ratchets/writing/instruction-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/instruction-ratchet.md" }
-personal_data_ratchet_doc = { src = "docs/ratchets/safety/personal-data-ratchet.md", sha = "8720322", dest = "docs/ratchets/safety/personal-data-ratchet.md" }
-port_host_ratchet_doc = { src = "docs/ratchets/machine/port-host-ratchet.md", sha = "8720322", dest = "docs/ratchets/machine/port-host-ratchet.md" }
-request_budget_ratchet_doc = { src = "docs/ratchets/web/request-budget-ratchet.md", sha = "8720322", dest = "docs/ratchets/web/request-budget-ratchet.md" }
-runtime_write_ratchet_doc = { src = "docs/ratchets/safety/runtime-write-ratchet.md", sha = "8720322", dest = "docs/ratchets/safety/runtime-write-ratchet.md" }
-static_ratchet_doc = { src = "docs/ratchets/code/static-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/static-ratchet.md" }
-structure_ratchet_doc = { src = "docs/ratchets/code/structure-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/structure-ratchet.md" }
+fleet_glossary = { src = "docs/fleet-glossary.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/fleet-glossary.md" }
+fleet_paths = { src = "src/fleet_paths.py", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "skills/_lib/fleet_paths.py" }
+clean_tree_ratchet_doc = { src = "docs/ratchets/machine/clean-tree-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/machine/clean-tree-ratchet.md" }
+comment_ratchet_doc = { src = "docs/ratchets/code/comment-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/code/comment-ratchet.md" }
+conventions_ratchet_doc = { src = "docs/ratchets/code/conventions-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/code/conventions-ratchet.md" }
+dead_code_ratchet_doc = { src = "docs/ratchets/code/dead-code-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/code/dead-code-ratchet.md" }
+doc_refs_ratchet_doc = { src = "docs/ratchets/writing/doc-refs-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/writing/doc-refs-ratchet.md" }
+docs_ratchet_doc = { src = "docs/ratchets/writing/docs-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/writing/docs-ratchet.md" }
+glossary_ratchet_doc = { src = "docs/ratchets/writing/glossary-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/writing/glossary-ratchet.md" }
+instruction_ratchet_doc = { src = "docs/ratchets/writing/instruction-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/writing/instruction-ratchet.md" }
+personal_data_ratchet_doc = { src = "docs/ratchets/safety/personal-data-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/safety/personal-data-ratchet.md" }
+port_host_ratchet_doc = { src = "docs/ratchets/machine/port-host-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/machine/port-host-ratchet.md" }
+request_budget_ratchet_doc = { src = "docs/ratchets/web/request-budget-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/web/request-budget-ratchet.md" }
+runtime_write_ratchet_doc = { src = "docs/ratchets/safety/runtime-write-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/safety/runtime-write-ratchet.md" }
+static_ratchet_doc = { src = "docs/ratchets/code/static-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/code/static-ratchet.md" }
+structure_ratchet_doc = { src = "docs/ratchets/code/structure-ratchet.md", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "docs/ratchets/code/structure-ratchet.md" }
 
 [static_ratchet]
 enabled  = true
